@@ -1,0 +1,118 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Interesses recebidos - OriginTech Amazônia
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">
+            🌱 Interesses recebidos
+        </h2>
+
+        <p class="text-muted">
+            Acompanhe as solicitações de compradores
+            interessados nos seus lotes de cacau.
+        </p>
+    </div>
+
+    {% if interesses %}
+
+        <div class="row g-4">
+
+            {% for interesse in interesses %}
+
+                <div class="col-12 col-lg-6">
+
+                    <div class="card shadow-sm border-0 rounded-4 h-100">
+
+                        <div class="card-body p-4">
+
+                            <h5 class="fw-bold">
+                                Lote {{ interesse.oferta.lote.codigo }}
+                            </h5>
+
+                            <p class="mb-2">
+                                <strong>Comprador:</strong>
+                                {{ interesse.comprador.nome }}
+                            </p>
+
+                            <p class="mb-2">
+                                <strong>Quantidade solicitada:</strong>
+                                {{ interesse.quantidade_desejada_kg }} kg
+                            </p>
+
+                            <p class="mb-2">
+                                <strong>Status:</strong>
+                                {{ interesse.status }}
+                            </p>
+
+                            <hr>
+
+                            <h6 class="fw-bold">
+                                Mensagem do comprador
+                            </h6>
+
+                            <p class="text-muted">
+                                {{ interesse.mensagem or "Nenhuma mensagem enviada." }}
+                            </p>
+
+                            {% if interesse.resposta_produtor %}
+
+                                <div class="alert alert-success">
+                                    <strong>Sua resposta:</strong>
+                                    <p class="mb-0 mt-2">
+                                        {{ interesse.resposta_produtor }}
+                                    </p>
+                                </div>
+
+                            {% endif %}
+
+                                <!-- BOTÃO DO CHAT -->
+                                <a
+                                    href="{{ url_for('auth.chat_negociacao', interesse_id=interesse.id) }}"
+                                 class="btn btn-outline-success mt-3"
+                                    >
+                                     💬 Abrir conversa com comprador
+                                </a>
+
+                                </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="card border-0 shadow-sm rounded-4">
+
+            <div class="card-body p-5 text-center">
+
+                <h4>
+                    🌱 Nenhum interesse recebido ainda
+                </h4>
+
+                <p class="text-muted mb-0">
+                    Quando compradores demonstrarem interesse
+                    nas suas ofertas, as solicitações aparecerão aqui.
+                </p>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -12,7 +12,7 @@
 
     <title>
         {% block title %}
-        OriginTech Amazônia
+            OriginTech Amazônia
         {% endblock %}
     </title>
 
@@ -67,79 +67,171 @@
 
 
         <!-- ====================================================
+             BOTÃO MOBILE
+        ===================================================== -->
+
+        <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#menuPrincipal"
+            aria-controls="menuPrincipal"
+            aria-expanded="false"
+            aria-label="Abrir menu"
+        >
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+
+        <!-- ====================================================
              MENU
         ===================================================== -->
 
-        <div>
+        <div
+            class="collapse navbar-collapse"
+            id="menuPrincipal"
+        >
+
+            <div class="ms-auto d-flex flex-column flex-lg-row gap-2 mt-3 mt-lg-0">
 
 
-            <!-- =================================================
-                 CONSULTAR LOTE
-            ================================================== -->
-
-            <a
-                href="{{ url_for('main.consultar_lote') }}"
-                class="btn btn-outline-light me-2"
-            >
-                🔎 Consultar lote
-            </a>
-
-
-            <!-- =================================================
-                 USUÁRIO LOGADO
-            ================================================== -->
-
-            {% if current_user.is_authenticated %}
-
-
-                <!-- =============================================
-                     DASHBOARD
-                ============================================== -->
-
-                {% if request.endpoint != 'auth.dashboard' %}
-
-                    <a
-                        href="{{ url_for('auth.dashboard') }}"
-                        class="btn btn-outline-light me-2"
-                    >
-                        Dashboard
-                    </a>
-
-                {% endif %}
-
-
-                <!-- =============================================
-                     SAIR
-                ============================================== -->
+                <!-- =================================================
+                     CONSULTAR LOTE
+                ================================================== -->
 
                 <a
-                    href="{{ url_for('auth.logout') }}"
-                    class="btn btn-light"
+                    href="{{ url_for('main.consultar_lote') }}"
+                    class="btn btn-outline-light"
                 >
-                    Sair
+                    🔎 Consultar lote
                 </a>
 
 
-            <!-- =================================================
-                 USUÁRIO NÃO LOGADO
-            ================================================== -->
+                <!-- =================================================
+                     USUÁRIO LOGADO
+                ================================================== -->
 
-            {% else %}
+                {% if current_user.is_authenticated %}
 
 
-                {% if request.endpoint != 'auth.login' %}
+                    <!-- =============================================
+                         PRODUTOR
+                    ============================================== -->
+
+                    {% if current_user.tipo == "produtor" %}
+
+
+                        <!-- =========================================
+                             DASHBOARD
+                        ========================================== -->
+
+                        {% if request.endpoint != 'auth.dashboard' %}
+
+                            <a
+                                href="{{ url_for('auth.dashboard') }}"
+                                class="btn btn-outline-light"
+                            >
+                                Dashboard
+                            </a>
+
+                        {% endif %}
+
+
+                        <!-- =========================================
+                             MEUS LOTES
+                        ========================================== -->
+
+                        <a
+                            href="{{ url_for('lotes.meus_lotes') }}"
+                            class="btn btn-outline-light"
+                        >
+                            📦 Meus Lotes
+                        </a>
+
+
+                        <!-- =========================================
+                             MINHAS PROPRIEDADES
+                        ========================================== -->
+
+                        <a
+                            href="{{ url_for('auth.minha_propriedade') }}"
+                            class="btn btn-outline-light"
+                        >
+                            🏡 Propriedades
+                        </a>
+
+
+                    {% endif %}
+
+
+                    <!-- =============================================
+                         COMPRADOR
+                    ============================================== -->
+
+                    {% if current_user.tipo == "comprador" %}
+
+
+                        {% if request.endpoint != 'auth.dashboard' %}
+
+                            <a
+                                href="{{ url_for('auth.dashboard') }}"
+                                class="btn btn-outline-light"
+                            >
+                                Dashboard
+                            </a>
+
+                        {% endif %}
+
+                    {% endif %}
+
+
+                    <!-- =============================================
+                         SAIR
+                    ============================================== -->
 
                     <a
-                        href="{{ url_for('auth.login') }}"
-                        class="btn btn-outline-light"
+                        href="{{ url_for('auth.logout') }}"
+                        class="btn btn-light"
                     >
-                        Entrar
+                        Sair
                     </a>
+
+
+                <!-- =================================================
+                     USUÁRIO NÃO LOGADO
+                ================================================== -->
+
+                {% else %}
+
+
+                    {% if request.endpoint != 'auth.login' %}
+
+                        <a
+                            href="{{ url_for('auth.login') }}"
+                            class="btn btn-outline-light"
+                        >
+                            Entrar
+                        </a>
+
+                    {% endif %}
+
+
+                    {% if request.endpoint != 'auth.cadastro' %}
+
+                        <a
+                            href="{{ url_for('auth.cadastro') }}"
+                            class="btn btn-light"
+                        >
+                            Criar conta
+                        </a>
+
+                    {% endif %}
+
 
                 {% endif %}
 
 
-            {% endif %}
+            </div>
 
         </div>
 
@@ -179,6 +271,7 @@
                             type="button"
                             class="btn-close"
                             data-bs-dismiss="alert"
+                            aria-label="Fechar"
                         ></button>
 
                     </div>
@@ -209,7 +302,11 @@
 
 <footer class="text-center py-4 mt-5">
 
-    © 2026 OriginTech Amazônia
+    <small class="text-muted">
+
+        © 2026 OriginTech Amazônia
+
+    </small>
 
 </footer>
 

@@ -61,7 +61,9 @@ Cadastro - OriginTech Amazônia
 
                         <div class="mb-3">
 
-                            {{ form.nome.label(class="form-label") }}
+                            {{ form.nome.label(
+                                class="form-label"
+                            ) }}
 
                             {{ form.nome(
                                 class="form-control",
@@ -83,7 +85,9 @@ Cadastro - OriginTech Amazônia
 
                         <div class="mb-3">
 
-                            {{ form.email.label(class="form-label") }}
+                            {{ form.email.label(
+                                class="form-label"
+                            ) }}
 
                             {{ form.email(
                                 class="form-control",
@@ -105,7 +109,9 @@ Cadastro - OriginTech Amazônia
 
                         <div class="mb-4">
 
-                            {{ form.senha.label(class="form-label") }}
+                            {{ form.senha.label(
+                                class="form-label"
+                            ) }}
 
                             {{ form.senha(
                                 class="form-control",
@@ -131,7 +137,8 @@ Cadastro - OriginTech Amazônia
                             👥 Tipo de usuário
                         </h5>
 
-                        <div class="mb-4">
+
+                        <div class="mb-4" id="bloco-tipo-usuario">
 
                             {% for subfield in form.tipo %}
 
@@ -149,6 +156,7 @@ Cadastro - OriginTech Amazônia
 
                             {% endfor %}
 
+
                             {% for error in form.tipo.errors %}
 
                                 <div class="text-danger small mt-1">
@@ -161,135 +169,144 @@ Cadastro - OriginTech Amazônia
 
 
                         <!-- =================================================
-                             DADOS DA PROPRIEDADE
+                             DADOS DO PRODUTOR
                         ================================================== -->
 
-                        <h5 class="fw-bold mb-2">
-                            🏡 Dados da propriedade
-                        </h5>
-
-                        <p class="text-muted small mb-3">
-                            Esses dados ajudam a construir a identidade
-                            e a origem digital dos seus lotes.
-                        </p>
+                        <div id="bloco-produtor">
 
 
-                        <!-- PROPRIEDADE -->
+                            <h5 class="fw-bold mb-2">
+                                🏡 Dados da propriedade
+                            </h5>
 
-                        <div class="mb-3">
 
-                            {{ form.propriedade.label(
-                                class="form-label"
+                            <p class="text-muted small mb-3">
+                                Esses dados ajudam a construir a identidade
+                                e a origem digital dos seus lotes.
+                            </p>
+
+
+                            <!-- PROPRIEDADE -->
+
+                            <div class="mb-3">
+
+                                {{ form.propriedade.label(
+                                    class="form-label"
+                                ) }}
+
+                                {{ form.propriedade(
+                                    class="form-control",
+                                    placeholder="Ex.: Sítio Boa Esperança"
+                                ) }}
+
+                                {% for error in form.propriedade.errors %}
+
+                                    <div class="text-danger small mt-1">
+                                        {{ error }}
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+
+                            <!-- MUNICÍPIO -->
+
+                            <div class="mb-3">
+
+                                {{ form.municipio.label(
+                                    class="form-label"
+                                ) }}
+
+                                {{ form.municipio(
+                                    class="form-control",
+                                    placeholder="Ex.: Uruará"
+                                ) }}
+
+                                {% for error in form.municipio.errors %}
+
+                                    <div class="text-danger small mt-1">
+                                        {{ error }}
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+
+                            <!-- VICINAL -->
+
+                            <div class="mb-4">
+
+                                {{ form.vicinal.label(
+                                    class="form-label"
+                                ) }}
+
+                                {{ form.vicinal(
+                                    class="form-control",
+                                    placeholder="Ex.: Linha Sul / KM 140"
+                                ) }}
+
+                                {% for error in form.vicinal.errors %}
+
+                                    <div class="text-danger small mt-1">
+                                        {{ error }}
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+
+                            <!-- =================================================
+                                 LOCALIZAÇÃO
+                            ================================================== -->
+
+                            <h5 class="fw-bold mb-2">
+                                📍 Localização
+                            </h5>
+
+
+                            <p class="text-muted small mb-3">
+                                Sua localização ajuda a registrar
+                                a origem da produção.
+                            </p>
+
+
+                            <!-- CAMPOS ESCONDIDOS -->
+
+                            {{ form.latitude(
+                                type="hidden",
+                                id="latitude"
                             ) }}
 
-                            {{ form.propriedade(
-                                class="form-control",
-                                placeholder="Ex.: Sítio Boa Esperança"
+                            {{ form.longitude(
+                                type="hidden",
+                                id="longitude"
                             ) }}
 
-                            {% for error in form.propriedade.errors %}
 
-                                <div class="text-danger small mt-1">
-                                    {{ error }}
-                                </div>
+                            <!-- BOTÃO GPS -->
 
-                            {% endfor %}
+                            <button
+                                type="button"
+                                id="botao-localizacao"
+                                class="btn btn-outline-success w-100"
+                            >
+                                📍 Usar minha localização
+                            </button>
+
+
+                            <!-- STATUS -->
+
+                            <div
+                                id="status-localizacao"
+                                class="mt-3"
+                                aria-live="polite"
+                            ></div>
+
 
                         </div>
-
-
-                        <!-- MUNICÍPIO -->
-
-                        <div class="mb-3">
-
-                            {{ form.municipio.label(
-                                class="form-label"
-                            ) }}
-
-                            {{ form.municipio(
-                                class="form-control",
-                                placeholder="Ex.: Uruará"
-                            ) }}
-
-                            {% for error in form.municipio.errors %}
-
-                                <div class="text-danger small mt-1">
-                                    {{ error }}
-                                </div>
-
-                            {% endfor %}
-
-                        </div>
-
-
-                        <!-- VICINAL -->
-
-                        <div class="mb-4">
-
-                            {{ form.vicinal.label(
-                                class="form-label"
-                            ) }}
-
-                            {{ form.vicinal(
-                                class="form-control",
-                                placeholder="Ex.: Linha Sul / KM 140"
-                            ) }}
-
-                            {% for error in form.vicinal.errors %}
-
-                                <div class="text-danger small mt-1">
-                                    {{ error }}
-                                </div>
-
-                            {% endfor %}
-
-                        </div>
-
-
-                        <!-- =================================================
-                             LOCALIZAÇÃO
-                        ================================================== -->
-
-                        <h5 class="fw-bold mb-2">
-                            📍 Localização
-                        </h5>
-
-                        <p class="text-muted small mb-3">
-                            Sua localização ajuda a registrar
-                            a origem da produção.
-                        </p>
-
-
-                        <!-- CAMPOS ESCONDIDOS -->
-
-                        {{ form.latitude(
-                            type="hidden",
-                            id="latitude"
-                        ) }}
-
-                        {{ form.longitude(
-                            type="hidden",
-                            id="longitude"
-                        ) }}
-
-
-                        <!-- BOTÃO GPS -->
-
-                        <button
-                            type="button"
-                            id="botao-localizacao"
-                            class="btn btn-outline-success w-100"
-                        >
-                            📍 Usar minha localização
-                        </button>
-
-
-                        <!-- STATUS -->
-
-                        <div
-                            id="status-localizacao"
-                            class="mt-3"
-                        ></div>
 
 
                         <!-- =================================================
@@ -325,7 +342,28 @@ Cadastro - OriginTech Amazônia
 
                     </div>
 
+
                 </div>
+
+            </div>
+
+
+            <!-- =====================================================
+                 RODAPÉ
+            ====================================================== -->
+
+            <div class="text-center mt-4">
+
+                <small class="text-muted">
+
+                    🌱 OriginTech Amazônia
+
+                    <br>
+
+                    Tecnologia para origem, rastreabilidade
+                    e valorização do cacau amazônico.
+
+                </small>
 
             </div>
 
@@ -337,135 +375,269 @@ Cadastro - OriginTech Amazônia
 
 
 <!-- =============================================================
-     JAVASCRIPT - LOCALIZAÇÃO
+     JAVASCRIPT
 ============================================================= -->
 
 <script>
 
-const botaoLocalizacao =
-    document.getElementById("botao-localizacao");
+    // ============================================================
+    // ELEMENTOS
+    // ============================================================
 
-const statusLocalizacao =
-    document.getElementById("status-localizacao");
+    const blocoProdutor =
+        document.getElementById("bloco-produtor");
 
-const campoLatitude =
-    document.getElementById("latitude");
+    const tiposUsuario =
+        document.querySelectorAll(
+            'input[name="tipo"]'
+        );
 
-const campoLongitude =
-    document.getElementById("longitude");
+
+    const botaoLocalizacao =
+        document.getElementById(
+            "botao-localizacao"
+        );
+
+    const statusLocalizacao =
+        document.getElementById(
+            "status-localizacao"
+        );
+
+    const campoLatitude =
+        document.getElementById(
+            "latitude"
+        );
+
+    const campoLongitude =
+        document.getElementById(
+            "longitude"
+        );
 
 
-botaoLocalizacao.addEventListener(
-    "click",
-    function () {
+    // ============================================================
+    // MOSTRAR / OCULTAR CAMPOS DO PRODUTOR
+    // ============================================================
 
-        if (!navigator.geolocation) {
+    function atualizarTipoUsuario() {
 
-            statusLocalizacao.innerHTML = `
-                <div class="alert alert-danger small mb-0">
-                    ❌ Seu navegador não oferece suporte
-                    à localização.
-                </div>
-            `;
+        const tipoSelecionado =
+            document.querySelector(
+                'input[name="tipo"]:checked'
+            );
 
+
+        if (!tipoSelecionado) {
             return;
         }
 
 
-        statusLocalizacao.innerHTML = `
-            <div class="alert alert-info small mb-0">
-                📍 Obtendo sua localização...
-            </div>
-        `;
+        if (
+            tipoSelecionado.value === "produtor"
+        ) {
 
+            blocoProdutor.style.display =
+                "block";
 
-        navigator.geolocation.getCurrentPosition(
+        } else {
 
-            function (posicao) {
+            blocoProdutor.style.display =
+                "none";
 
-                const latitude =
-                    posicao.coords.latitude;
-
-                const longitude =
-                    posicao.coords.longitude;
-
-
-                campoLatitude.value =
-                    latitude.toFixed(6);
-
-                campoLongitude.value =
-                    longitude.toFixed(6);
-
-
-                statusLocalizacao.innerHTML = `
-                    <div class="alert alert-success small mb-0">
-                        ✅ Localização capturada com sucesso!
-                    </div>
-                `;
-
-
-                botaoLocalizacao.textContent =
-                    "✅ Localização capturada";
-
-
-                botaoLocalizacao.classList.remove(
-                    "btn-outline-success"
-                );
-
-                botaoLocalizacao.classList.add(
-                    "btn-success"
-                );
-
-            },
-
-
-            function (erro) {
-
-                let mensagem =
-                    "Não foi possível obter sua localização.";
-
-
-                if (erro.code === 1) {
-
-                    mensagem =
-                        "Você não permitiu o acesso à localização.";
-
-                }
-
-                else if (erro.code === 2) {
-
-                    mensagem =
-                        "Sua localização não está disponível.";
-
-                }
-
-                else if (erro.code === 3) {
-
-                    mensagem =
-                        "A localização demorou muito para responder.";
-
-                }
-
-
-                statusLocalizacao.innerHTML = `
-                    <div class="alert alert-warning small mb-0">
-                        ⚠️ ${mensagem}
-                    </div>
-                `;
-
-            },
-
-            {
-                enableHighAccuracy: true,
-                timeout: 15000,
-                maximumAge: 0
+            // Limpa localização quando for comprador
+            if (campoLatitude) {
+                campoLatitude.value = "";
             }
 
-        );
+            if (campoLongitude) {
+                campoLongitude.value = "";
+            }
+
+            if (statusLocalizacao) {
+                statusLocalizacao.innerHTML = "";
+            }
+
+        }
 
     }
 
-);
+
+    // ============================================================
+    // ESCUTAR MUDANÇA DE TIPO
+    // ============================================================
+
+    tiposUsuario.forEach(
+        function (radio) {
+
+            radio.addEventListener(
+                "change",
+                atualizarTipoUsuario
+            );
+
+        }
+    );
+
+
+    // ============================================================
+    // ESTADO INICIAL
+    // ============================================================
+
+    atualizarTipoUsuario();
+
+
+    // ============================================================
+    // GPS
+    // ============================================================
+
+    if (botaoLocalizacao) {
+
+        botaoLocalizacao.addEventListener(
+            "click",
+            function () {
+
+
+                // =================================================
+                // SUPORTE
+                // =================================================
+
+                if (!navigator.geolocation) {
+
+                    statusLocalizacao.innerHTML = `
+                        <div class="alert alert-danger small mb-0">
+                            ❌ Seu navegador não oferece suporte
+                            à localização.
+                        </div>
+                    `;
+
+                    return;
+                }
+
+
+                // =================================================
+                // MENSAGEM INICIAL
+                // =================================================
+
+                statusLocalizacao.innerHTML = `
+                    <div class="alert alert-info small mb-0">
+                        📍 Obtendo sua localização...
+                    </div>
+                `;
+
+
+                botaoLocalizacao.disabled =
+                    true;
+
+                botaoLocalizacao.textContent =
+                    "📍 Buscando localização...";
+
+
+                // =================================================
+                // GEOLOCALIZAÇÃO
+                // =================================================
+
+                navigator.geolocation.getCurrentPosition(
+
+                    function (posicao) {
+
+                        const latitude =
+                            posicao.coords.latitude;
+
+                        const longitude =
+                            posicao.coords.longitude;
+
+
+                        // -----------------------------------------
+                        // PREENCHER CAMPOS
+                        // -----------------------------------------
+
+                        campoLatitude.value =
+                            latitude.toFixed(6);
+
+                        campoLongitude.value =
+                            longitude.toFixed(6);
+
+
+                        // -----------------------------------------
+                        // STATUS
+                        // -----------------------------------------
+
+                        statusLocalizacao.innerHTML = `
+                            <div class="alert alert-success small mb-0">
+                                ✅ Localização capturada com sucesso!
+                            </div>
+                        `;
+
+
+                        botaoLocalizacao.textContent =
+                            "✅ Localização capturada";
+
+
+                        botaoLocalizacao.classList.remove(
+                            "btn-outline-success"
+                        );
+
+                        botaoLocalizacao.classList.add(
+                            "btn-success"
+                        );
+
+                    },
+
+
+                    function (erro) {
+
+                        let mensagem =
+                            "Não foi possível obter sua localização.";
+
+
+                        if (erro.code === 1) {
+
+                            mensagem =
+                                "Você não permitiu o acesso à localização.";
+
+                        }
+
+                        else if (erro.code === 2) {
+
+                            mensagem =
+                                "Sua localização não está disponível.";
+
+                        }
+
+                        else if (erro.code === 3) {
+
+                            mensagem =
+                                "A localização demorou muito para responder.";
+
+                        }
+
+
+                        statusLocalizacao.innerHTML = `
+                            <div class="alert alert-warning small mb-0">
+                                ⚠️ ${mensagem}
+                            </div>
+                        `;
+
+
+                        botaoLocalizacao.disabled =
+                            false;
+
+                        botaoLocalizacao.textContent =
+                            "📍 Usar minha localização";
+
+                    },
+
+
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 15000,
+                        maximumAge: 0
+                    }
+
+                );
+
+            }
+        );
+
+    }
 
 </script>
 

@@ -7,22 +7,15 @@ class Config:
     # SEGURANÇA
     # ============================================================
 
-    SECRET_KEY = os.getenv(
-        "SECRET_KEY",
-        "origintech-secret-2026"
-    )
-
+    SECRET_KEY = os.environ["SECRET_KEY"]
 
     # ============================================================
     # BANCO DE DADOS
     # ============================================================
 
-    SQLALCHEMY_DATABASE_URI = (
-        "postgresql+psycopg://postgres:origin2026@localhost:5432/origintech"
-    )
+    SQLALCHEMY_DATABASE_URI = os.environ["DATABASE_URL"]
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-
 
     # ============================================================
     # URL BASE DA APLICAÇÃO

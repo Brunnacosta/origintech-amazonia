@@ -5,7 +5,9 @@ from wtforms import (
     DateField,
     FloatField,
     SelectField,
-    SubmitField
+    SubmitField,
+    DecimalField,
+    TextAreaField
 )
 
 from wtforms.validators import (
@@ -16,15 +18,10 @@ from wtforms.validators import (
 
 
 # ============================================================
-# FORMULÁRIO DE CADASTRO E EDIÇÃO DE LOTE
+# FORMULÁRIO DE LOTE
 # ============================================================
 
 class LoteForm(FlaskForm):
-
-
-    # ========================================================
-    # IDENTIFICAÇÃO DO LOTE
-    # ========================================================
 
     codigo = StringField(
         "Código do lote",
@@ -32,11 +29,6 @@ class LoteForm(FlaskForm):
             DataRequired()
         ]
     )
-
-
-    # ========================================================
-    # DADOS DA COLHEITA
-    # ========================================================
 
     data_colheita = DateField(
         "Data da colheita",
@@ -57,17 +49,14 @@ class LoteForm(FlaskForm):
         ]
     )
 
-
-    # ========================================================
-    # BENEFICIAMENTO
-    # ========================================================
-
     fermentacao = StringField(
         "Fermentação",
         validators=[
             DataRequired()
         ],
-        description="Informe quantos dias o cacau ficou em fermentação."
+        description=(
+            "Informe quantos dias o cacau ficou em fermentação."
+        )
     )
 
     secagem = SelectField(
@@ -83,11 +72,6 @@ class LoteForm(FlaskForm):
             DataRequired()
         ]
     )
-
-
-    # ========================================================
-    # QUALIDADE
-    # ========================================================
 
     umidade = FloatField(
         "Umidade (%)",
@@ -115,11 +99,47 @@ class LoteForm(FlaskForm):
         ]
     )
 
-
-    # ========================================================
-    # BOTÃO
-    # ========================================================
-
     submit = SubmitField(
         "Cadastrar lote"
+    )
+
+
+# ============================================================
+# FORMULÁRIO DE OFERTA
+# ============================================================
+
+class OfertaForm(FlaskForm):
+
+    quantidade_disponivel_kg = FloatField(
+        "Quantidade disponível (kg)",
+        validators=[
+            DataRequired(),
+            NumberRange(
+                min=0.1,
+                message="Informe uma quantidade maior que zero."
+            )
+        ]
+    )
+
+    preco_kg = DecimalField(
+        "Preço por kg (R$)",
+        places=2,
+        validators=[
+            DataRequired(),
+            NumberRange(
+                min=0.01,
+                message="Informe um preço maior que zero."
+            )
+        ]
+    )
+
+    observacoes = TextAreaField(
+        "Observações comerciais",
+        validators=[
+            Optional()
+        ]
+    )
+
+    submit = SubmitField(
+        "Publicar no mercado"
     )

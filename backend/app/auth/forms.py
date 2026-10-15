@@ -1,3 +1,6 @@
+
+import math
+
 from flask_wtf import FlaskForm
 
 from wtforms import (
@@ -5,14 +8,17 @@ from wtforms import (
     PasswordField,
     RadioField,
     FloatField,
-    SubmitField
+    SubmitField,
+    TextAreaField
 )
 
 from wtforms.validators import (
     DataRequired,
     Email,
     Length,
-    Optional
+    Optional,
+    NumberRange,
+    ValidationError
 )
 
 
@@ -50,7 +56,6 @@ class CadastroForm(FlaskForm):
         ]
     )
 
-
     # ========================================================
     # TIPO DE USUÁRIO
     # ========================================================
@@ -63,7 +68,6 @@ class CadastroForm(FlaskForm):
         ],
         default="produtor"
     )
-
 
     # ========================================================
     # DADOS DA PROPRIEDADE
@@ -93,7 +97,6 @@ class CadastroForm(FlaskForm):
         ]
     )
 
-
     # ========================================================
     # LOCALIZAÇÃO GEOGRÁFICA
     # ========================================================
@@ -111,7 +114,6 @@ class CadastroForm(FlaskForm):
             Optional()
         ]
     )
-
 
     # ========================================================
     # BOTÃO
@@ -146,3 +148,50 @@ class LoginForm(FlaskForm):
     submit = SubmitField(
         "Entrar"
     )
+
+
+# ============================================================
+# FORMULÁRIO DE INTERESSE DE COMPRA
+# ============================================================
+
+class InteresseCompraForm(FlaskForm):
+
+    quantidade_desejada_kg = FloatField(
+        "Quantidade desejada (kg)",
+        validators=[
+            DataRequired(
+                message="Informe a quantidade desejada."
+            ),
+            NumberRange(
+                min=0.01,
+                message="A quantidade deve ser maior que zero."
+            )
+        ]
+    )
+
+    mensagem = TextAreaField(
+        "Mensagem ao produtor",
+        validators=[
+            Optional(),
+            Length(
+                max=1000,
+                message="A mensagem deve ter no máximo 1000 caracteres."
+            )
+        ]
+    )
+
+    submit = SubmitField(
+        "Enviar interesse"
+    )
+
+    # ========================================================
+    # VALIDAÇÃO ADICIONAL DA QUANTIDADE
+    # ========================================================
+
+    def validate_quantidade_desejada_kg(self, field):
+
+        if field.data is None or not math.isfinite(field.data):
+
+            raise ValidationError(
+                "Informe uma quantidade numérica válida."
+            )

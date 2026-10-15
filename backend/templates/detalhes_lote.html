@@ -4,431 +4,491 @@
 Detalhes do Lote - {{ lote.codigo }}
 {% endblock %}
 
-
 {% block content %}
 
+{# Ofertas relacionadas ao lote #}
+{% set ofertas_ativas = lote.ofertas | selectattr('status', 'equalto', 'ativa') | list %}
+{% set oferta_ativa = ofertas_ativas[0] if ofertas_ativas else none %}
+{% set ofertas_ordenadas = lote.ofertas | sort(attribute='criado_em', reverse=true) | list %}
+{% set oferta_mais_recente = ofertas_ordenadas[0] if ofertas_ordenadas else none %}
+
+<style>
+    .detalhe-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .detalhe-label {
+        color: #68756c;
+        font-size: .82rem;
+        margin-bottom: 5px;
+    }
+
+    .detalhe-box {
+        height: 100%;
+        padding: 16px;
+        border: 1px solid #e3e8e3;
+        border-radius: 14px;
+        background: #fff;
+    }
+
+    .oferta-section {
+        border: 1px solid #dce8dd;
+        background: #f7fbf7;
+        border-radius: 18px;
+        padding: 22px;
+    }
+
+    .oferta-preco {
+        color: #1f5835;
+        font-size: 1.8rem;
+        font-weight: 800;
+        letter-spacing: -.03em;
+    }
+
+    .oferta-metric {
+        border: 1px solid #e0e8e0;
+        background: #fff;
+        border-radius: 12px;
+        padding: 13px;
+        height: 100%;
+    }
+
+    @media (max-width: 575.98px) {
+        .detalhe-header {
+            flex-direction: column;
+        }
+    }
+</style>
+
 <div class="container py-4 py-md-5">
-
     <div class="row justify-content-center">
+        <div class="col-12 col-lg-9 col-xl-8">
 
-        <div class="col-12 col-lg-8">
-
-            <div class="card border-0 shadow-sm">
-
+            <div class="card border-0 shadow-sm rounded-4">
                 <div class="card-body p-4 p-md-5">
 
-
-                    <!-- ====================================================
-                         CABEÇALHO
-                    ===================================================== -->
-
-                    <div class="d-flex justify-content-between align-items-start mb-4">
-
+                    <!-- CABEÇALHO -->
+                    <div class="detalhe-header mb-4">
                         <div>
-
-                            <div class="text-muted small mb-1">
-                                🌱 Identidade do lote
+                            <div class="detalhe-label">
+                                🌱 Identidade digital do lote
                             </div>
 
-                            <h2 class="fw-bold mb-1">
+                            <h1 class="h2 fw-bold mb-2">
                                 {{ lote.codigo }}
-                            </h2>
+                            </h1>
 
                             <p class="text-muted mb-0">
-                                Informações cadastradas do lote.
+                                Consulte os dados de origem e gerencie a presença deste lote no Mercado de Cacau.
                             </p>
-
                         </div>
 
-
-                        <span class="badge bg-success">
+                        <span class="badge text-bg-success px-3 py-2">
                             ✓ Lote cadastrado
                         </span>
-
                     </div>
-
 
                     <hr class="my-4">
 
-
-                    <!-- ====================================================
-                         ORIGEM
-                    ===================================================== -->
-
-                    <h5 class="fw-bold mb-3">
+                    <!-- ORIGEM -->
+                    <h2 class="h5 fw-bold mb-3">
                         🏡 Origem
-                    </h5>
-
+                    </h2>
 
                     <div class="bg-light rounded-3 p-3 p-md-4 mb-4">
 
                         {% if lote.propriedade %}
 
-
-                            <!-- =================================================
-                                 PRODUTOR
-                            ================================================== -->
-
                             {% if lote.propriedade.produtor %}
-
                                 <div class="mb-3">
-
-                                    <div class="text-muted small">
+                                    <div class="detalhe-label">
                                         👨‍🌾 Produtor
                                     </div>
 
                                     <div class="fw-semibold">
                                         {{ lote.propriedade.produtor.nome }}
                                     </div>
-
                                 </div>
-
                             {% endif %}
 
-
-                            <!-- =================================================
-                                 PROPRIEDADE
-                            ================================================== -->
-
                             <div class="mb-3">
-
-                                <div class="text-muted small">
+                                <div class="detalhe-label">
                                     🏡 Propriedade
                                 </div>
 
                                 <div class="fw-semibold">
                                     {{ lote.propriedade.nome }}
                                 </div>
-
                             </div>
 
-
-                            <!-- =================================================
-                                 MUNICÍPIO
-                            ================================================== -->
-
                             {% if lote.propriedade.municipio %}
-
                                 <div class="mb-3">
-
-                                    <div class="text-muted small">
+                                    <div class="detalhe-label">
                                         📍 Município
                                     </div>
 
                                     <div class="fw-semibold">
                                         {{ lote.propriedade.municipio }}
                                     </div>
-
                                 </div>
-
                             {% endif %}
 
-
-                            <!-- =================================================
-                                 VICINAL
-                            ================================================== -->
-
                             {% if lote.propriedade.vicinal %}
-
                                 <div>
-
-                                    <div class="text-muted small">
+                                    <div class="detalhe-label">
                                         🛣️ Vicinal
                                     </div>
 
                                     <div class="fw-semibold">
                                         {{ lote.propriedade.vicinal }}
                                     </div>
-
                                 </div>
-
                             {% endif %}
-
 
                         {% else %}
 
                             <div class="alert alert-warning mb-0">
-
-                                <div class="fw-bold mb-1">
+                                <strong>
                                     ⚠️ Propriedade não vinculada
-                                </div>
+                                </strong>
 
-                                <div class="small">
-                                    Este lote ainda não possui uma propriedade
-                                    cadastrada na nova estrutura.
+                                <div class="small mt-1">
+                                    Este lote ainda não possui uma propriedade vinculada na estrutura atual.
                                 </div>
-
                             </div>
 
                         {% endif %}
 
                     </div>
 
-
-                    <!-- ====================================================
-                         INFORMAÇÕES DO LOTE
-                    ===================================================== -->
-
-                    <h5 class="fw-bold mb-3">
+                    <!-- INFORMAÇÕES DO LOTE -->
+                    <h2 class="h5 fw-bold mb-3">
                         📦 Informações do lote
-                    </h5>
-
+                    </h2>
 
                     <div class="row g-3">
 
-
-                        <!-- =================================================
-                             CÓDIGO
-                        ================================================== -->
-
                         <div class="col-12 col-md-6">
-
-                            <div class="border rounded-3 p-3 h-100">
-
-                                <div class="text-muted small mb-1">
+                            <div class="detalhe-box">
+                                <div class="detalhe-label">
                                     🏷️ Código
                                 </div>
 
                                 <div class="fw-semibold">
                                     {{ lote.codigo }}
                                 </div>
-
                             </div>
-
                         </div>
 
-
-                        <!-- =================================================
-                             DATA
-                        ================================================== -->
-
                         <div class="col-12 col-md-6">
-
-                            <div class="border rounded-3 p-3 h-100">
-
-                                <div class="text-muted small mb-1">
+                            <div class="detalhe-box">
+                                <div class="detalhe-label">
                                     📅 Data da colheita
                                 </div>
 
                                 <div class="fw-semibold">
-
-                                    {{ lote.data_colheita.strftime("%d/%m/%Y") }}
-
+                                    {% if lote.data_colheita %}
+                                        {{ lote.data_colheita.strftime("%d/%m/%Y") }}
+                                    {% else %}
+                                        Não informada
+                                    {% endif %}
                                 </div>
-
                             </div>
-
                         </div>
 
-
-                        <!-- =================================================
-                             QUANTIDADE
-                        ================================================== -->
-
                         <div class="col-12 col-md-6">
-
-                            <div class="border rounded-3 p-3 h-100">
-
-                                <div class="text-muted small mb-1">
-                                    ⚖️ Quantidade
+                            <div class="detalhe-box">
+                                <div class="detalhe-label">
+                                    ⚖️ Quantidade registrada
                                 </div>
 
                                 <div class="fw-semibold">
                                     {{ lote.quantidade_kg }} kg
                                 </div>
-
                             </div>
-
                         </div>
 
-
-                        <!-- =================================================
-                             FERMENTAÇÃO
-                        ================================================== -->
-
                         <div class="col-12 col-md-6">
-
-                            <div class="border rounded-3 p-3 h-100">
-
-                                <div class="text-muted small mb-1">
+                            <div class="detalhe-box">
+                                <div class="detalhe-label">
                                     🧪 Fermentação
                                 </div>
 
                                 <div class="fw-semibold">
-                                    {{ lote.fermentacao }}
+                                    {{ lote.fermentacao or "Não informada" }}
                                 </div>
-
                             </div>
-
                         </div>
 
-
-                        <!-- =================================================
-                             SECAGEM
-                        ================================================== -->
-
                         <div class="col-12 col-md-6">
-
-                            <div class="border rounded-3 p-3 h-100">
-
-                                <div class="text-muted small mb-1">
+                            <div class="detalhe-box">
+                                <div class="detalhe-label">
                                     ☀️ Secagem
                                 </div>
 
                                 <div class="fw-semibold">
-                                    {{ lote.secagem }}
+                                    {{ lote.secagem or "Não informada" }}
                                 </div>
-
                             </div>
-
                         </div>
 
-
-                        <!-- =================================================
-                             UMIDADE
-                        ================================================== -->
-
                         <div class="col-12 col-md-6">
-
-                            <div class="border rounded-3 p-3 h-100">
-
-                                <div class="text-muted small mb-1">
+                            <div class="detalhe-box">
+                                <div class="detalhe-label">
                                     💧 Umidade
                                 </div>
 
                                 <div class="fw-semibold">
-
                                     {% if lote.umidade is not none %}
-
                                         {{ lote.umidade }}%
-
                                     {% else %}
-
-                                        Não informado
-
+                                        Não informada
                                     {% endif %}
-
                                 </div>
-
                             </div>
-
                         </div>
 
-
-                        <!-- =================================================
-                             SISTEMA DE PRODUÇÃO
-                        ================================================== -->
-
-                        <div class="col-12 col-md-6">
-
-                            <div class="border rounded-3 p-3 h-100">
-
-                                <div class="text-muted small mb-1">
+                        <div class="col-12">
+                            <div class="detalhe-box">
+                                <div class="detalhe-label">
                                     🌿 Sistema de produção
                                 </div>
 
                                 <div class="fw-semibold">
+                                    {{ lote.sistema_producao or "Não informado" }}
+                                </div>
+                            </div>
+                        </div>
 
-                                    {% if lote.sistema_producao %}
+                    </div>
 
-                                        {{ lote.sistema_producao }}
+                    <hr class="my-4">
+
+                    <!-- MERCADO DE CACAU / OFERTA -->
+                    <section class="oferta-section mb-4">
+
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-3">
+
+                            <div>
+                                <div class="detalhe-label">
+                                    BOLSA DIGITAL DO CACAU
+                                </div>
+
+                                <h2 class="h4 fw-bold mb-1">
+                                    Oferta no mercado
+                                </h2>
+
+                                <p class="text-muted mb-0">
+                                    A oferta representa as condições comerciais; os dados de origem permanecem no lote.
+                                </p>
+                            </div>
+
+                            {% if oferta_ativa %}
+
+                                <span class="badge text-bg-success px-3 py-2">
+                                    ● Oferta ativa
+                                </span>
+
+                            {% elif oferta_mais_recente and oferta_mais_recente.status == 'pausada' %}
+
+                                <span class="badge text-bg-warning px-3 py-2">
+                                    Oferta pausada
+                                </span>
+
+                            {% elif oferta_mais_recente and oferta_mais_recente.status == 'encerrada' %}
+
+                                <span class="badge text-bg-secondary px-3 py-2">
+                                    Oferta encerrada
+                                </span>
+
+                            {% elif oferta_mais_recente and oferta_mais_recente.status == 'vendida' %}
+
+                                <span class="badge text-bg-dark px-3 py-2">
+                                    Oferta vendida
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge text-bg-secondary px-3 py-2">
+                                    Sem oferta
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                        {% if oferta_ativa %}
+
+                            <!-- PREÇO E QUANTIDADE -->
+                            <div class="row g-3 mb-3">
+
+                                <div class="col-12 col-md-6">
+                                    <div class="oferta-metric">
+                                        <div class="detalhe-label">
+                                            💰 Preço por quilograma
+                                        </div>
+
+                                        <div class="oferta-preco">
+                                            R$
+                                            {{ "%.2f"|format(oferta_ativa.preco_kg|float)|replace('.', ',') }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <div class="oferta-metric">
+                                        <div class="detalhe-label">
+                                            ⚖️ Quantidade anunciada
+                                        </div>
+
+                                        <div class="oferta-preco">
+                                            {{ oferta_ativa.quantidade_disponivel_kg|round(2) }} kg
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- OBSERVAÇÕES -->
+                            {% if oferta_ativa.observacoes %}
+
+                                <div class="mb-3">
+                                    <div class="detalhe-label">
+                                        Observações comerciais
+                                    </div>
+
+                                    <p class="mb-0">
+                                        {{ oferta_ativa.observacoes }}
+                                    </p>
+                                </div>
+
+                            {% endif %}
+
+                            <div class="small text-muted mb-3">
+                                Esta oferta está ativa. O lote pode ser exibido no Mercado de Cacau quando o catálogo estiver filtrando as ofertas ativas.
+                            </div>
+
+                            <!-- PAUSAR OFERTA -->
+                            <form
+                                method="POST"
+                                action="{{ url_for('lotes.pausar_oferta', lote_id=lote.id) }}"
+                                onsubmit="return confirm('Deseja pausar esta oferta? Ela deixará de ser uma oferta ativa.');"
+                            >
+
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button
+                                    type="submit"
+                                    class="btn btn-outline-warning"
+                                >
+                                    ⏸ Pausar oferta
+                                </button>
+                            </form>
+
+                        {% else %}
+
+                            {% if oferta_mais_recente %}
+
+                                <div class="mb-3 text-muted">
+
+                                    {% if oferta_mais_recente.status == 'pausada' %}
+
+                                        A última oferta foi pausada e não deve ser considerada ativa no mercado.
+
+                                    {% elif oferta_mais_recente.status == 'encerrada' %}
+
+                                        A última oferta foi encerrada.
+
+                                    {% elif oferta_mais_recente.status == 'vendida' %}
+
+                                        A última oferta está marcada como vendida.
 
                                     {% else %}
 
-                                        Não informado
+                                        Este lote ainda não possui uma oferta ativa.
 
                                     {% endif %}
 
                                 </div>
 
-                            </div>
+                            {% else %}
 
-                        </div>
+                                <p class="text-muted mb-3">
+                                    Este lote ainda não está publicado comercialmente. Informe a quantidade que deseja oferecer e o preço por kg.
+                                </p>
 
+                            {% endif %}
 
-                    </div>
+                            <!-- PUBLICAR OFERTA -->
+                            <a
+                                href="{{ url_for('lotes.nova_oferta', lote_id=lote.id) }}"
+                                class="btn btn-success"
+                            >
+                                🌱 Publicar no mercado
+                            </a>
 
+                        {% endif %}
 
-                    <hr class="my-4">
+                    </section>
 
-
-                    <!-- ====================================================
-                         AÇÕES
-                    ===================================================== -->
-
-                    <div class="d-grid d-md-flex gap-2 flex-wrap">
-
-
-                        <!-- VOLTAR -->
+                    <!-- AÇÕES DO LOTE -->
+                    <div class="d-flex flex-column flex-md-row flex-wrap gap-2">
 
                         <a
                             href="{{ url_for('lotes.meus_lotes') }}"
                             class="btn btn-outline-secondary"
                         >
-                            ← Voltar
+                            ← Voltar para meus lotes
                         </a>
 
-
-                        <!-- EDITAR -->
-
                         <a
-                            href="{{ url_for(
-                                'lotes.editar_lote',
-                                lote_id=lote.id
-                            ) }}"
-                            class="btn btn-success"
+                            href="{{ url_for('lotes.editar_lote', lote_id=lote.id) }}"
+                            class="btn btn-outline-success"
                         >
                             ✏️ Editar lote
                         </a>
 
-
-                        <!-- QR CODE -->
-
                         <a
-                            href="{{ url_for(
-                                'lotes.qrcode_lote',
-                                lote_id=lote.id
-                            ) }}"
+                            href="{{ url_for('lotes.qrcode_lote', lote_id=lote.id) }}"
                             class="btn btn-dark"
                         >
                             📱 QR Code
                         </a>
 
-
-                        <!-- EXCLUIR -->
-
                         <form
                             method="POST"
-                            action="{{ url_for(
-                                'lotes.excluir_lote',
-                                lote_id=lote.id
-                            ) }}"
-                            onsubmit="return confirm(
-                                'Tem certeza que deseja excluir este lote?'
-                            );"
+                            action="{{ url_for('lotes.excluir_lote', lote_id=lote.id) }}"
+                            onsubmit="return confirm('Tem certeza que deseja excluir este lote?');"
                         >
+
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                             <button
                                 type="submit"
-                                class="btn btn-danger"
+                                class="btn btn-outline-danger"
                             >
                                 🗑️ Excluir lote
                             </button>
-
                         </form>
-
 
                     </div>
 
+                    <!-- RODAPÉ -->
+                    <div class="text-center mt-5 pt-3 border-top">
+                        <small class="text-muted">
+                            🌱 OriginTech Amazônia
+                            <br>
+                            Tecnologia para origem, rastreabilidade e valorização do cacau amazônico.
+                        </small>
+                    </div>
 
                 </div>
-
             </div>
 
         </div>
-
     </div>
-
 </div>
 
 {% endblock %}

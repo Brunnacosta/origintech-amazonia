@@ -216,3 +216,18 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# OriginTech Amazônia - configurações locais
+.env.*
+!.env.example
+
+# Bancos de dados locais
+*.db
+*.sqlite3
+
+# Credenciais e chaves privadas
+*.pem
+*.key
+
+# Configurações locais do editor
+.vscode/
+.idea/

@@ -1,3 +1,4 @@
+
 from datetime import datetime
 
 from flask_login import UserMixin
@@ -6,17 +7,12 @@ from app.extensions import db
 
 
 # ============================================================
-# MODELO DE USUÁRIO / PRODUTOR
+# USUÁRIO
 # ============================================================
 
 class Usuario(UserMixin, db.Model):
 
     __tablename__ = "usuarios"
-
-
-    # ========================================================
-    # IDENTIFICAÇÃO
-    # ========================================================
 
     id = db.Column(
         db.Integer,
@@ -40,23 +36,18 @@ class Usuario(UserMixin, db.Model):
         nullable=False
     )
 
-
-    # ========================================================
-    # TIPO DE USUÁRIO
-    # ========================================================
-
     tipo = db.Column(
         db.String(20),
         nullable=False,
         default="produtor"
     )
 
-
     # ========================================================
-    # DADOS ANTIGOS DA PROPRIEDADE
+    # CAMPOS LEGADOS
+    # ========================================================
     #
-    # Mantidos temporariamente para podermos migrar os dados
-    # existentes para a nova tabela "propriedades".
+    # Mantidos temporariamente durante a transição da estrutura
+    # antiga para a estrutura baseada em Propriedade.
     # ========================================================
 
     propriedade = db.Column(
@@ -74,13 +65,6 @@ class Usuario(UserMixin, db.Model):
         nullable=True
     )
 
-
-    # ========================================================
-    # LOCALIZAÇÃO ANTIGA
-    #
-    # Também será migrada para a tabela "propriedades".
-    # ========================================================
-
     latitude = db.Column(
         db.Float,
         nullable=True
@@ -90,7 +74,6 @@ class Usuario(UserMixin, db.Model):
         db.Float,
         nullable=True
     )
-
 
     # ========================================================
     # RELACIONAMENTO COM PROPRIEDADES
@@ -102,9 +85,8 @@ class Usuario(UserMixin, db.Model):
         cascade="all, delete-orphan"
     )
 
-
     # ========================================================
-    # CONTROLE DA CONTA
+    # STATUS / DATA
     # ========================================================
 
     ativo = db.Column(
@@ -117,28 +99,17 @@ class Usuario(UserMixin, db.Model):
         default=datetime.utcnow
     )
 
-
-    # ========================================================
-    # REPRESENTAÇÃO
-    # ========================================================
-
     def __repr__(self):
-
         return f"<Usuario {self.nome}>"
 
 
 # ============================================================
-# MODELO DE PROPRIEDADE / FAZENDA
+# PROPRIEDADE
 # ============================================================
 
 class Propriedade(db.Model):
 
     __tablename__ = "propriedades"
-
-
-    # ========================================================
-    # IDENTIFICAÇÃO
-    # ========================================================
 
     id = db.Column(
         db.Integer,
@@ -149,11 +120,6 @@ class Propriedade(db.Model):
         db.String(150),
         nullable=False
     )
-
-
-    # ========================================================
-    # LOCALIZAÇÃO
-    # ========================================================
 
     municipio = db.Column(
         db.String(100),
@@ -175,9 +141,8 @@ class Propriedade(db.Model):
         nullable=True
     )
 
-
     # ========================================================
-    # RELACIONAMENTO COM O PRODUTOR
+    # PRODUTOR
     # ========================================================
 
     produtor_id = db.Column(
@@ -191,9 +156,8 @@ class Propriedade(db.Model):
         back_populates="propriedades"
     )
 
-
     # ========================================================
-    # RELACIONAMENTO COM LOTES
+    # LOTES
     # ========================================================
 
     lotes = db.relationship(
@@ -201,9 +165,8 @@ class Propriedade(db.Model):
         back_populates="propriedade"
     )
 
-
     # ========================================================
-    # CONTROLE
+    # DATA
     # ========================================================
 
     criado_em = db.Column(
@@ -211,33 +174,26 @@ class Propriedade(db.Model):
         default=datetime.utcnow
     )
 
-
-    # ========================================================
-    # REPRESENTAÇÃO
-    # ========================================================
-
     def __repr__(self):
-
         return f"<Propriedade {self.nome}>"
 
 
 # ============================================================
-# MODELO DE LOTE
+# LOTE
 # ============================================================
 
 class Lote(db.Model):
 
     __tablename__ = "lotes"
 
-
-    # ========================================================
-    # IDENTIFICAÇÃO
-    # ========================================================
-
     id = db.Column(
         db.Integer,
         primary_key=True
     )
+
+    # ========================================================
+    # IDENTIDADE
+    # ========================================================
 
     codigo = db.Column(
         db.String(50),
@@ -245,9 +201,8 @@ class Lote(db.Model):
         nullable=False
     )
 
-
     # ========================================================
-    # DADOS DA COLHEITA
+    # PRODUÇÃO
     # ========================================================
 
     data_colheita = db.Column(
@@ -260,11 +215,6 @@ class Lote(db.Model):
         nullable=False
     )
 
-
-    # ========================================================
-    # QUALIDADE E BENEFICIAMENTO
-    # ========================================================
-
     fermentacao = db.Column(
         db.String(100),
         nullable=False
@@ -274,6 +224,10 @@ class Lote(db.Model):
         db.String(100),
         nullable=False
     )
+
+    # ========================================================
+    # QUALIDADE
+    # ========================================================
 
     umidade = db.Column(
         db.Float,
@@ -285,9 +239,8 @@ class Lote(db.Model):
         nullable=True
     )
 
-
     # ========================================================
-    # RELACIONAMENTO COM A PROPRIEDADE
+    # PROPRIEDADE DE ORIGEM
     # ========================================================
 
     propriedade_id = db.Column(
@@ -301,9 +254,28 @@ class Lote(db.Model):
         back_populates="lotes"
     )
 
+    # ========================================================
+    # OFERTAS COMERCIAIS
+    # ========================================================
+    #
+    # Um lote pode ter mais de uma oferta ao longo do tempo.
+    #
+    # Exemplo:
+    #
+    # Oferta 1 -> encerrada
+    # Oferta 2 -> ativa
+    #
+    # Mantemos o histórico sem apagar ofertas anteriores.
+    # ========================================================
+
+    ofertas = db.relationship(
+        "Oferta",
+        back_populates="lote",
+        cascade="all, delete-orphan"
+    )
 
     # ========================================================
-    # CONTROLE
+    # DATA
     # ========================================================
 
     criado_em = db.Column(
@@ -311,11 +283,322 @@ class Lote(db.Model):
         default=datetime.utcnow
     )
 
+    def __repr__(self):
+        return f"<Lote {self.codigo}>"
+
+
+# ============================================================
+# OFERTA
+# ============================================================
+
+class Oferta(db.Model):
+
+    __tablename__ = "ofertas"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    # ========================================================
+    # LOTE
+    # ========================================================
+
+    lote_id = db.Column(
+        db.Integer,
+        db.ForeignKey("lotes.id"),
+        nullable=False,
+        index=True
+    )
+
+    lote = db.relationship(
+        "Lote",
+        back_populates="ofertas"
+    )
+
+    # ========================================================
+    # QUANTIDADE DISPONÍVEL
+    # ========================================================
+
+    quantidade_disponivel_kg = db.Column(
+        db.Float,
+        nullable=False
+    )
+
+    # ========================================================
+    # PREÇO
+    # ========================================================
+    #
+    # Numeric evita imprecisões comuns de ponto flutuante
+    # em valores monetários.
+    # ========================================================
+
+    preco_kg = db.Column(
+        db.Numeric(12, 2),
+        nullable=False
+    )
+
+    # ========================================================
+    # STATUS
+    # ========================================================
+    #
+    # ativa     -> aparece no mercado
+    # pausada   -> temporariamente fora do mercado
+    # encerrada -> oferta finalizada
+    # vendida   -> quantidade comercializada
+    # ========================================================
+
+    status = db.Column(
+        db.String(20),
+        nullable=False,
+        default="ativa",
+        index=True
+    )
+
+    # ========================================================
+    # OBSERVAÇÕES
+    # ========================================================
+
+    observacoes = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    # ========================================================
+    # DATAS
+    # ========================================================
+
+    criado_em = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
+    atualizado_em = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow
+    )
+
+    def __repr__(self):
+        return f"<Oferta {self.id} - {self.lote.codigo}>"
+
+
+# ============================================================
+# INTERESSE DE COMPRA
+# ============================================================
+#
+# Registra o interesse de um comprador em uma oferta.
+#
+# Não representa uma venda concluída.
+# Não reserva automaticamente a quantidade anunciada.
+# ============================================================
+
+class InteresseCompra(db.Model):
+
+    __tablename__ = "interesses_compra"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    # ========================================================
+    # COMPRADOR
+    # ========================================================
+
+    comprador_id = db.Column(
+        db.Integer,
+        db.ForeignKey("usuarios.id"),
+        nullable=False,
+        index=True
+    )
+
+    comprador = db.relationship(
+        "Usuario",
+        backref=db.backref(
+            "interesses_compra",
+            lazy=True
+        )
+    )
+
+    # ========================================================
+    # OFERTA
+    # ========================================================
+
+    oferta_id = db.Column(
+        db.Integer,
+        db.ForeignKey("ofertas.id"),
+        nullable=False,
+        index=True
+    )
+
+    oferta = db.relationship(
+        "Oferta",
+        backref=db.backref(
+            "interesses_compra",
+            lazy=True
+        )
+    )
+
+    # ========================================================
+    # QUANTIDADE DESEJADA
+    # ========================================================
+
+    quantidade_desejada_kg = db.Column(
+        db.Float,
+        nullable=False
+    )
+
+    # ========================================================
+    # MENSAGEM DO COMPRADOR
+    # ========================================================
+
+    mensagem = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    # ========================================================
+    # STATUS
+    # ========================================================
+    #
+    # pendente   -> aguardando análise do produtor
+    # respondido -> produtor respondeu
+    # recusado   -> produtor recusou
+    # cancelado  -> comprador cancelou
+    # ========================================================
+
+    status = db.Column(
+        db.String(20),
+        nullable=False,
+        default="pendente",
+        index=True
+    )
+
+    # ========================================================
+    # RESPOSTA DO PRODUTOR
+    # ========================================================
+
+    resposta_produtor = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    # ========================================================
+    # DATAS
+    # ========================================================
+
+    criado_em = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
+
+    atualizado_em = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow
+    )
+
+    def __repr__(self):
+        return (
+            f"<InteresseCompra {self.id} "
+            f"- comprador {self.comprador_id} "
+            f"- oferta {self.oferta_id}>"
+        )
+
+
+# ============================================================
+# MENSAGENS DE NEGOCIAÇÃO
+# ============================================================
+#
+# Cada mensagem pertence a um interesse de compra.
+#
+# O comprador e o produtor podem trocar mensagens
+# durante a negociação.
+#
+# O chat não confirma uma venda e não reserva estoque.
+# ============================================================
+
+class MensagemNegociacao(db.Model):
+
+    __tablename__ = "mensagens_negociacao"
+
+    # ========================================================
+    # IDENTIFICADOR
+    # ========================================================
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    # ========================================================
+    # INTERESSE DE COMPRA
+    # ========================================================
+
+    interesse_id = db.Column(
+        db.Integer,
+        db.ForeignKey("interesses_compra.id"),
+        nullable=False,
+        index=True
+    )
+
+    interesse = db.relationship(
+        "InteresseCompra",
+        backref=db.backref(
+            "mensagens_negociacao",
+            lazy=True,
+            order_by="MensagemNegociacao.criado_em"
+        )
+    )
+
+    # ========================================================
+    # REMETENTE
+    # ========================================================
+
+    remetente_id = db.Column(
+        db.Integer,
+        db.ForeignKey("usuarios.id"),
+        nullable=False,
+        index=True
+    )
+
+    remetente = db.relationship(
+        "Usuario",
+        backref=db.backref(
+            "mensagens_enviadas",
+            lazy=True
+        )
+    )
+
+    # ========================================================
+    # CONTEÚDO
+    # ========================================================
+
+    conteudo = db.Column(
+        db.Text,
+        nullable=False
+    )
+
+    # ========================================================
+    # DATA
+    # ========================================================
+
+    criado_em = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False,
+        index=True
+    )
 
     # ========================================================
     # REPRESENTAÇÃO
     # ========================================================
 
     def __repr__(self):
-
-        return f"<Lote {self.codigo}>"
+        return (
+            f"<MensagemNegociacao {self.id} "
+            f"- interesse {self.interesse_id} "
+            f"- remetente {self.remetente_id}>"
+        )

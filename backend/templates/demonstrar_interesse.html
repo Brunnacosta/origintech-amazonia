@@ -1,0 +1,123 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+
+            <div class="card shadow-sm border-0 rounded-4">
+
+                <div class="card-body p-4">
+
+                    <h2 class="fw-bold mb-2">
+                        Interesse de compra
+                    </h2>
+
+                    <p class="text-muted">
+                        Informe a quantidade desejada e envie
+                        sua solicitação ao produtor.
+                    </p>
+
+                    <hr>
+
+                    <h5>
+                        Lote {{ oferta.lote.codigo }}
+                    </h5>
+
+                    <p class="mb-1">
+                        <strong>Quantidade disponível:</strong>
+                        {{ oferta.quantidade_disponivel_kg }} kg
+                    </p>
+
+                    <p class="mb-4">
+                        <strong>Preço por kg:</strong>
+                        R$ {{ "%.2f"|format(oferta.preco_kg) }}
+                    </p>
+
+                    <form method="POST"
+                          action="{{ url_for('auth.demonstrar_interesse', oferta_id=oferta.id) }}">
+
+                        {{ form.hidden_tag() }}
+
+                        <div class="mb-3">
+
+                            {{ form.quantidade_desejada_kg.label(
+                                class="form-label fw-semibold"
+                            ) }}
+
+                            {{ form.quantidade_desejada_kg(
+                                class="form-control",
+                                placeholder="Ex.: 20",
+                                min="0.01",
+                                step="0.01",
+                                max=oferta.quantidade_disponivel_kg
+                            ) }}
+
+                            {% for erro in form.quantidade_desejada_kg.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ erro }}
+                                </div>
+                            {% endfor %}
+
+                        </div>
+
+                        <div class="mb-4">
+
+                            {{ form.mensagem.label(
+                                class="form-label fw-semibold"
+                            ) }}
+
+                            {{ form.mensagem(
+                                class="form-control",
+                                rows="4",
+                                maxlength="1000",
+                                placeholder="Escreva uma mensagem para o produtor (opcional)."
+                            ) }}
+
+                            {% for erro in form.mensagem.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ erro }}
+                                </div>
+                            {% endfor %}
+
+                        </div>
+
+                        {% for erro in form.csrf_token.errors %}
+                            <div class="alert alert-danger">
+                                {{ erro }}
+                            </div>
+                        {% endfor %}
+
+                        <div class="d-flex gap-2 flex-wrap">
+
+                            {{ form.submit(
+                                class="btn btn-success"
+                            ) }}
+
+                            <a href="{{ url_for('auth.encontrar_lotes') }}"
+                               class="btn btn-outline-secondary">
+                                Voltar aos lotes
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                    <p class="text-muted small mt-4 mb-0">
+                        O envio de interesse não representa uma
+                        compra concluída e não reserva o estoque.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

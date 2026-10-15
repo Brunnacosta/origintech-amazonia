@@ -1,7 +1,8 @@
+
 from flask import Flask
 
 from config import Config
-from app.extensions import db, migrate, bcrypt, login_manager
+from app.extensions import db, migrate, bcrypt, login_manager, csrf
 from app.models import Usuario
 
 
@@ -17,6 +18,9 @@ def create_app():
     db.init_app(app)
     migrate.init_app(app, db)
     bcrypt.init_app(app)
+
+    # Proteção CSRF dos formulários
+    csrf.init_app(app)
 
     login_manager.init_app(app)
     login_manager.login_view = "auth.login"

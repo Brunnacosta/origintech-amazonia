@@ -1,0 +1,205 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Meus interesses - OriginTech Amazônia
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-4 py-md-5">
+
+    <!-- CABEÇALHO -->
+
+    <div class="mb-4">
+
+        <h1 class="fw-bold mb-2">
+            🤝 Meus interesses
+        </h1>
+
+        <p class="text-muted">
+            Acompanhe suas solicitações de compra
+            e as respostas recebidas dos produtores.
+        </p>
+
+    </div>
+
+    <!-- LISTAGEM -->
+
+    {% if interesses %}
+
+        <div class="row g-4">
+
+            {% for interesse in interesses %}
+
+                <div class="col-12 col-lg-6">
+
+                    <div class="card border-0 shadow-sm h-100">
+
+                        <div class="card-body p-4">
+
+                            <div class="d-flex justify-content-between
+                                        align-items-start gap-2 mb-3">
+
+                                <h4 class="fw-bold mb-0">
+                                    📦 Lote
+                                    {{ interesse.oferta.lote.codigo }}
+                                </h4>
+
+                                {% if interesse.status == "respondido" %}
+
+                                    <span class="badge bg-success">
+                                        Respondido
+                                    </span>
+
+                                {% elif interesse.status == "pendente" %}
+
+                                    <span class="badge bg-warning text-dark">
+                                        Pendente
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-secondary">
+                                        {{ interesse.status|capitalize }}
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+                            <p class="mb-2">
+
+                                <strong>
+                                    Quantidade solicitada:
+                                </strong>
+
+                                {{ interesse.quantidade_desejada_kg }} kg
+
+                            </p>
+
+                            <p class="mb-3">
+
+                                <strong>
+                                    Preço anunciado por kg:
+                                </strong>
+
+                                R$
+                                {{ "%.2f"|format(
+                                    interesse.oferta.preco_kg
+                                ) }}
+
+                            </p>
+
+                            <hr>
+
+                            <h6 class="fw-bold">
+                                Sua mensagem
+                            </h6>
+
+                            <p class="text-muted">
+                                {{ interesse.mensagem
+                                   or "Nenhuma mensagem enviada." }}
+                            </p>
+
+
+                            <!-- RESPOSTA DO PRODUTOR -->
+
+                            {% if interesse.resposta_produtor %}
+
+                                <div class="alert alert-success mb-0">
+
+                                    <h6 class="fw-bold">
+                                        🌱 Resposta do produtor
+                                    </h6>
+
+                                    <p class="mb-0">
+                                        {{ interesse.resposta_produtor }}
+                                    </p>
+
+                                </div>
+
+                            {% else %}
+
+                                <div class="alert alert-light border mb-0">
+
+                                    <p class="text-muted mb-0">
+                                        ⏳ Aguardando resposta
+                                        do produtor.
+                                    </p>
+
+                                </div>
+
+
+                            {% endif %}
+
+                            <!-- BOTÃO DO CHAT -->
+                             <a
+                                href="{{ url_for('auth.chat_negociacao', interesse_id=interesse.id) }}"
+                                class="btn btn-success mt-3"
+                            >
+                                  💬 Abrir conversa
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-body p-5 text-center">
+
+                <div
+                    class="mb-3"
+                    style="font-size: 2.5rem;"
+                >
+                    📦
+                </div>
+
+                <h4 class="fw-bold">
+                    Você ainda não demonstrou interesse
+                    em nenhuma oferta.
+                </h4>
+
+                <p class="text-muted">
+                    Explore os lotes disponíveis
+                    e encontre oportunidades de compra.
+                </p>
+
+                <a
+                    href="{{ url_for('auth.encontrar_lotes') }}"
+                    class="btn btn-success"
+                >
+                    🔎 Encontrar lotes
+                </a>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+    <!-- VOLTAR -->
+
+    <div class="mt-4">
+
+        <a
+            href="{{ url_for('auth.dashboard') }}"
+            class="btn btn-outline-secondary"
+        >
+            ← Voltar ao dashboard
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

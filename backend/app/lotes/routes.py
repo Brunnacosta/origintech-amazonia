@@ -22,10 +22,14 @@ from app.extensions import db
 
 from app.models import (
     Lote,
-    Propriedade
+    Propriedade,
+    Oferta
 )
 
-from app.lotes.forms import LoteForm
+from app.lotes.forms import (
+    LoteForm,
+    OfertaForm
+)
 
 
 lotes = Blueprint("lotes", __name__)
@@ -45,7 +49,9 @@ def meus_lotes():
         .filter(
             Propriedade.produtor_id == current_user.id
         )
-        .order_by(Lote.id.desc())
+        .order_by(
+            Lote.id.desc()
+        )
         .all()
     )
 
@@ -77,7 +83,9 @@ def novo_lote():
         .filter_by(
             produtor_id=current_user.id
         )
-        .order_by(Propriedade.nome)
+        .order_by(
+            Propriedade.nome
+        )
         .all()
     )
 
@@ -106,7 +114,9 @@ def novo_lote():
         # A propriedade vem do formulário HTML
         # ----------------------------------------------------
 
-        propriedade_id = request.form.get("propriedade_id")
+        propriedade_id = request.form.get(
+            "propriedade_id"
+        )
 
         if not propriedade_id:
 
@@ -129,7 +139,9 @@ def novo_lote():
 
         try:
 
-            propriedade_id = int(propriedade_id)
+            propriedade_id = int(
+                propriedade_id
+            )
 
         except (TypeError, ValueError):
 
@@ -186,6 +198,7 @@ def novo_lote():
             # Colheita
             data_colheita=form.data_colheita.data,
 
+            # Quantidade
             quantidade_kg=form.quantidade_kg.data,
 
             # Beneficiamento
@@ -198,7 +211,7 @@ def novo_lote():
 
             sistema_producao=form.sistema_producao.data,
 
-            # Relacionamento com a propriedade
+            # Propriedade de origem
             propriedade_id=propriedade.id
         )
 
@@ -232,7 +245,9 @@ def novo_lote():
 # DETALHES DO LOTE
 # ============================================================
 
-@lotes.route("/lotes/<int:lote_id>")
+@lotes.route(
+    "/lotes/<int:lote_id>"
+)
 @login_required
 def detalhes_lote(lote_id):
 
@@ -277,7 +292,9 @@ def editar_lote(lote_id):
         .first_or_404()
     )
 
-    form = LoteForm(obj=lote)
+    form = LoteForm(
+        obj=lote
+    )
 
     # --------------------------------------------------------
     # Buscar propriedades do produtor
@@ -288,7 +305,9 @@ def editar_lote(lote_id):
         .filter_by(
             produtor_id=current_user.id
         )
-        .order_by(Propriedade.nome)
+        .order_by(
+            Propriedade.nome
+        )
         .all()
     )
 
@@ -298,7 +317,9 @@ def editar_lote(lote_id):
 
     if form.validate_on_submit():
 
-        propriedade_id = request.form.get("propriedade_id")
+        propriedade_id = request.form.get(
+            "propriedade_id"
+        )
 
         if not propriedade_id:
 
@@ -322,7 +343,9 @@ def editar_lote(lote_id):
 
         try:
 
-            propriedade_id = int(propriedade_id)
+            propriedade_id = int(
+                propriedade_id
+            )
 
         except (TypeError, ValueError):
 
@@ -375,23 +398,37 @@ def editar_lote(lote_id):
 
         lote.codigo = form.codigo.data
 
-        lote.data_colheita = form.data_colheita.data
+        lote.data_colheita = (
+            form.data_colheita.data
+        )
 
-        lote.quantidade_kg = form.quantidade_kg.data
+        lote.quantidade_kg = (
+            form.quantidade_kg.data
+        )
 
-        lote.fermentacao = form.fermentacao.data
+        lote.fermentacao = (
+            form.fermentacao.data
+        )
 
-        lote.secagem = form.secagem.data
+        lote.secagem = (
+            form.secagem.data
+        )
 
-        lote.umidade = form.umidade.data
+        lote.umidade = (
+            form.umidade.data
+        )
 
-        lote.sistema_producao = form.sistema_producao.data
+        lote.sistema_producao = (
+            form.sistema_producao.data
+        )
 
         # ----------------------------------------------------
         # Atualizar propriedade
         # ----------------------------------------------------
 
-        lote.propriedade_id = propriedade.id
+        lote.propriedade_id = (
+            propriedade.id
+        )
 
         db.session.commit()
 
@@ -418,6 +455,264 @@ def editar_lote(lote_id):
         propriedades=propriedades,
         lote=lote,
         propriedade_selecionada=lote.propriedade_id
+    )
+
+
+# ============================================================
+# PUBLICAR LOTE NO MERCADO
+# ============================================================
+
+@lotes.route(
+    "/lotes/<int:lote_id>/oferta/nova",
+    methods=["GET", "POST"]
+)
+@login_required
+def nova_oferta(lote_id):
+
+    # --------------------------------------------------------
+    # Somente produtores podem publicar lotes
+    # --------------------------------------------------------
+
+    if current_user.tipo != "produtor":
+
+        flash(
+            "A publicação de ofertas é exclusiva para produtores.",
+            "warning"
+        )
+
+        return redirect(
+            url_for("auth.dashboard")
+        )
+
+    # --------------------------------------------------------
+    # Buscar lote garantindo que pertence ao produtor
+    # --------------------------------------------------------
+
+    lote = (
+        Lote.query
+        .join(Propriedade)
+        .filter(
+            Lote.id == lote_id,
+            Propriedade.produtor_id == current_user.id
+        )
+        .first_or_404()
+    )
+
+    # --------------------------------------------------------
+    # Verificar se já existe uma oferta ativa
+    #
+    # Por enquanto manteremos apenas uma oferta ativa por lote.
+    # Isso simplifica o fluxo inicial da Bolsa.
+    #
+    # Ofertas antigas podem continuar existindo como histórico.
+    # --------------------------------------------------------
+
+    oferta_ativa = (
+        Oferta.query
+        .filter_by(
+            lote_id=lote.id,
+            status="ativa"
+        )
+        .first()
+    )
+
+    if oferta_ativa:
+
+        flash(
+            "Este lote já possui uma oferta ativa no mercado.",
+            "info"
+        )
+
+        return redirect(
+            url_for(
+                "lotes.detalhes_lote",
+                lote_id=lote.id
+            )
+        )
+
+    # --------------------------------------------------------
+    # Formulário
+    # --------------------------------------------------------
+
+    form = OfertaForm()
+
+    # --------------------------------------------------------
+    # Publicar oferta
+    # --------------------------------------------------------
+
+    if form.validate_on_submit():
+
+        quantidade = form.quantidade_disponivel_kg.data
+
+        preco = form.preco_kg.data
+
+        # ----------------------------------------------------
+        # Segurança adicional
+        # ----------------------------------------------------
+        #
+        # A quantidade da oferta não pode ser maior que a
+        # quantidade registrada no lote.
+        # ----------------------------------------------------
+
+        if quantidade <= 0:
+
+            flash(
+                "Informe uma quantidade maior que zero.",
+                "warning"
+            )
+
+            return render_template(
+                "oferta_form.html",
+                form=form,
+                lote=lote
+            )
+
+        if quantidade > lote.quantidade_kg:
+
+            flash(
+                "A quantidade da oferta não pode ser maior que a quantidade do lote.",
+                "warning"
+            )
+
+            return render_template(
+                "oferta_form.html",
+                form=form,
+                lote=lote
+            )
+
+        # ----------------------------------------------------
+        # Criar oferta
+        # ----------------------------------------------------
+
+        oferta = Oferta(
+
+            lote_id=lote.id,
+
+            quantidade_disponivel_kg=quantidade,
+
+            preco_kg=preco,
+
+            status="ativa",
+
+            observacoes=(
+                form.observacoes.data.strip()
+                if form.observacoes.data
+                else None
+            )
+        )
+
+        db.session.add(oferta)
+
+        db.session.commit()
+
+        flash(
+            "Lote publicado no Mercado de Cacau com sucesso!",
+            "success"
+        )
+
+        return redirect(
+            url_for(
+                "lotes.detalhes_lote",
+                lote_id=lote.id
+            )
+        )
+
+    # --------------------------------------------------------
+    # Exibir formulário
+    # --------------------------------------------------------
+
+    return render_template(
+        "oferta_form.html",
+        form=form,
+        lote=lote
+    )
+
+
+# ============================================================
+# PAUSAR OFERTA
+# ============================================================
+
+@lotes.route(
+    "/lotes/<int:lote_id>/oferta/pausar",
+    methods=["POST"]
+)
+@login_required
+def pausar_oferta(lote_id):
+
+    # --------------------------------------------------------
+    # Somente produtores
+    # --------------------------------------------------------
+
+    if current_user.tipo != "produtor":
+
+        flash(
+            "Esta ação é exclusiva para produtores.",
+            "warning"
+        )
+
+        return redirect(
+            url_for("auth.dashboard")
+        )
+
+    # --------------------------------------------------------
+    # Buscar lote do produtor
+    # --------------------------------------------------------
+
+    lote = (
+        Lote.query
+        .join(Propriedade)
+        .filter(
+            Lote.id == lote_id,
+            Propriedade.produtor_id == current_user.id
+        )
+        .first_or_404()
+    )
+
+    # --------------------------------------------------------
+    # Buscar oferta ativa
+    # --------------------------------------------------------
+
+    oferta = (
+        Oferta.query
+        .filter_by(
+            lote_id=lote.id,
+            status="ativa"
+        )
+        .first()
+    )
+
+    if not oferta:
+
+        flash(
+            "Este lote não possui uma oferta ativa.",
+            "info"
+        )
+
+        return redirect(
+            url_for(
+                "lotes.detalhes_lote",
+                lote_id=lote.id
+            )
+        )
+
+    # --------------------------------------------------------
+    # Pausar
+    # --------------------------------------------------------
+
+    oferta.status = "pausada"
+
+    db.session.commit()
+
+    flash(
+        "Oferta retirada temporariamente do mercado.",
+        "success"
+    )
+
+    return redirect(
+        url_for(
+            "lotes.detalhes_lote",
+            lote_id=lote.id
+        )
     )
 
 
@@ -507,7 +802,9 @@ def imagem_qrcode(lote_id):
         f"{url_for('lotes.lote_publico', codigo=lote.codigo)}"
     )
 
-    imagem = qrcode.make(url_publica)
+    imagem = qrcode.make(
+        url_publica
+    )
 
     arquivo = io.BytesIO()
 
@@ -549,7 +846,9 @@ def baixar_qrcode(lote_id):
         f"{url_for('lotes.lote_publico', codigo=lote.codigo)}"
     )
 
-    imagem = qrcode.make(url_publica)
+    imagem = qrcode.make(
+        url_publica
+    )
 
     arquivo = io.BytesIO()
 
@@ -572,7 +871,9 @@ def baixar_qrcode(lote_id):
 # PÁGINA PÚBLICA DO LOTE
 # ============================================================
 
-@lotes.route("/lote/<codigo>")
+@lotes.route(
+    "/lote/<codigo>"
+)
 def lote_publico(codigo):
 
     lote = (
