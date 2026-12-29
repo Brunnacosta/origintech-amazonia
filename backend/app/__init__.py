@@ -34,9 +34,11 @@ def create_app():
     from app.routes import main
     from app.auth.routes import auth
     from app.lotes.routes import lotes
+    from app.bolsa.routes import bolsa
 
     app.register_blueprint(main)
     app.register_blueprint(auth)
     app.register_blueprint(lotes)
+    app.register_blueprint(bolsa)
 
     return app

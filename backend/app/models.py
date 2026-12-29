@@ -82,7 +82,7 @@ class Usuario(UserMixin, db.Model):
     propriedades = db.relationship(
         "Propriedade",
         back_populates="produtor",
-        cascade="all, delete-orphan"
+        passive_deletes="all"
     )
 
     # ========================================================
@@ -162,7 +162,9 @@ class Propriedade(db.Model):
 
     lotes = db.relationship(
         "Lote",
-        back_populates="propriedade"
+        back_populates="propriedade",
+        passive_deletes="all"
+
     )
 
     # ========================================================
@@ -246,7 +248,7 @@ class Lote(db.Model):
     propriedade_id = db.Column(
         db.Integer,
         db.ForeignKey("propriedades.id"),
-        nullable=True
+        nullable=False
     )
 
     propriedade = db.relationship(
@@ -271,7 +273,7 @@ class Lote(db.Model):
     ofertas = db.relationship(
         "Oferta",
         back_populates="lote",
-        cascade="all, delete-orphan"
+        passive_deletes="all"
     )
 
     # ========================================================
@@ -417,7 +419,8 @@ class InteresseCompra(db.Model):
         "Usuario",
         backref=db.backref(
             "interesses_compra",
-            lazy=True
+            lazy=True,
+             passive_deletes="all"
         )
     )
 
@@ -568,9 +571,12 @@ class MensagemNegociacao(db.Model):
         "Usuario",
         backref=db.backref(
             "mensagens_enviadas",
-            lazy=True
+            lazy=True,
+            passive_deletes="all"
         )
+
     )
+
 
     # ========================================================
     # CONTEÚDO
@@ -602,3 +608,135 @@ class MensagemNegociacao(db.Model):
             f"- interesse {self.interesse_id} "
             f"- remetente {self.remetente_id}>"
         )
+
+
+class Ordem(db.Model):
+    __tablename__ = "ordens"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    usuario_id = db.Column(
+        db.Integer,
+        db.ForeignKey("usuarios.id"),
+        nullable=False,
+        index=True
+    )
+
+    lote_id = db.Column(
+        db.Integer,
+        db.ForeignKey("lotes.id"),
+        nullable=True,
+        index=True
+    )
+
+    tipo = db.Column(db.String(10), nullable=False)
+    # compra ou venda
+
+    quantidade_kg = db.Column(db.Numeric(14, 3), nullable=False)
+    quantidade_restante_kg = db.Column(db.Numeric(14, 3), nullable=False)
+    preco_limite_kg = db.Column(db.Numeric(12, 2), nullable=False)
+
+    status = db.Column(
+        db.String(20),
+        nullable=False,
+        default="aberta",
+        index=True
+    )
+
+    criado_em = db.Column(
+        db.DateTime,
+        nullable=False,
+        default=datetime.utcnow
+    )
+
+    atualizado_em = db.Column(
+        db.DateTime,
+        nullable=False,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow
+    )
+
+    usuario = db.relationship("Usuario")
+    lote = db.relationship("Lote")
+
+    __table_args__ = (
+        db.CheckConstraint(
+            "tipo IN ('compra', 'venda')",
+            name="ck_ordem_tipo"
+        ),
+        db.CheckConstraint(
+            "quantidade_kg > 0",
+            name="ck_ordem_quantidade"
+        ),
+        db.CheckConstraint(
+            "quantidade_restante_kg >= 0 "
+            "AND quantidade_restante_kg <= quantidade_kg",
+            name="ck_ordem_saldo"
+        ),
+        db.CheckConstraint(
+            "preco_limite_kg > 0",
+            name="ck_ordem_preco"
+        ),
+        db.CheckConstraint(
+            "tipo = 'compra' OR lote_id IS NOT NULL",
+            name="ck_ordem_venda_lote"
+        ),
+        db.CheckConstraint(
+            "status IN ('aberta', 'parcial', 'executada', 'cancelada')",
+            name="ck_ordem_status"
+        ),
+    )
+
+
+class Execucao(db.Model):
+    __tablename__ = "execucoes"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    ordem_compra_id = db.Column(
+        db.Integer,
+        db.ForeignKey("ordens.id"),
+        nullable=False,
+        index=True
+    )
+
+    ordem_venda_id = db.Column(
+        db.Integer,
+        db.ForeignKey("ordens.id"),
+        nullable=False,
+        index=True
+    )
+
+    quantidade_kg = db.Column(db.Numeric(14, 3), nullable=False)
+    preco_kg = db.Column(db.Numeric(12, 2), nullable=False)
+
+    criado_em = db.Column(
+        db.DateTime,
+        nullable=False,
+        default=datetime.utcnow
+    )
+
+    ordem_compra = db.relationship(
+        "Ordem",
+        foreign_keys=[ordem_compra_id]
+    )
+
+    ordem_venda = db.relationship(
+        "Ordem",
+        foreign_keys=[ordem_venda_id]
+    )
+
+    __table_args__ = (
+        db.CheckConstraint(
+            "quantidade_kg > 0",
+            name="ck_execucao_quantidade"
+        ),
+        db.CheckConstraint(
+            "preco_kg > 0",
+            name="ck_execucao_preco"
+        ),
+        db.CheckConstraint(
+            "ordem_compra_id <> ordem_venda_id",
+            name="ck_execucao_ordens_distintas"
+        ),
+    )

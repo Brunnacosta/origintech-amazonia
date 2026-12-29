@@ -1,0 +1,440 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Bolsa Digital do Cacau | OriginTech Amazônia
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- CABEÇALHO -->
+    <div
+        class="p-4 rounded-4 text-white mb-4"
+        style="background: linear-gradient(135deg, #123c23, #287b43);"
+    >
+
+        <h1 class="fw-bold">
+            📈 Bolsa Digital do Cacau
+        </h1>
+
+        <p class="mb-0">
+            Mercado físico do cacau amazônico |
+            Livro de Ordens e Negociação Automatizada
+        </p>
+
+    </div>
+
+
+
+    <!-- ================================================== -->
+    <!-- AÇÕES DA BOLSA DO CACAU                            -->
+    <!-- ================================================== -->
+
+    <div class="d-flex justify-content-end flex-wrap gap-2 mb-3">
+
+        {% if current_user.is_authenticated %}
+
+            <!-- BOTÃO EXCLUSIVO DO PRODUTOR -->
+            {% if current_user.tipo == "produtor" %}
+
+                <a
+                    href="{{ url_for('bolsa.criar_ordem_venda') }}"
+                    class="btn btn-success"
+                >
+                    🌱 Nova ordem de venda
+                </a>
+
+            {% endif %}
+
+            <!-- BOTÃO EXCLUSIVO DO COMPRADOR -->
+            {% if current_user.tipo == "comprador" %}
+
+                <a
+                    href="{{ url_for('bolsa.criar_ordem_compra') }}"
+                    class="btn btn-success"
+                >
+                    🛒 Nova ordem de compra
+                </a>
+
+            {% endif %}
+
+            <!-- HISTÓRICO DE ORDENS DO USUÁRIO -->
+            <a
+                href="{{ url_for('bolsa.minhas_ordens') }}"
+                class="btn btn-outline-success"
+            >
+                📋 Minhas Ordens
+            </a>
+
+        {% endif %}
+
+    </div>
+
+
+
+    <!-- INDICADORES -->
+    <div class="row g-3 mb-4">
+
+        <!-- MELHOR COMPRA -->
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Melhor ordem de compra
+                    </h6>
+
+                    <h3 class="text-success fw-bold">
+
+                        {% if melhor_compra is not none %}
+
+                            R$ {{ "%.2f"|format(melhor_compra) }}
+
+                        {% else %}
+
+                            —
+
+                        {% endif %}
+
+                    </h3>
+
+                    <small>
+                        Preço máximo por kg
+                    </small>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- MELHOR VENDA -->
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Melhor ordem de venda
+                    </h6>
+
+                    <h3 class="fw-bold">
+
+                        {% if melhor_venda is not none %}
+
+                            R$ {{ "%.2f"|format(melhor_venda) }}
+
+                        {% else %}
+
+                            —
+
+                        {% endif %}
+
+                    </h3>
+
+                    <small>
+                        Preço mínimo por kg
+                    </small>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- VOLUME NEGOCIADO -->
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Volume negociado
+                    </h6>
+
+                    <h3 class="fw-bold">
+
+                        {{ "%.3f"|format(volume_negociado) }} kg
+
+                    </h3>
+
+                    <small>
+                        Volume total registrado na bolsa
+                    </small>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- LIVROS DE ORDENS -->
+    <div class="row g-4">
+
+        <!-- LIVRO DE COMPRAS -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+
+                <div class="card-header bg-success text-white fw-bold">
+                    📗 Livro de Compras
+                </div>
+
+                <div class="card-body">
+
+                    <p class="text-muted">
+                        Ordens de compradores interessados
+                        em adquirir cacau.
+                    </p>
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover">
+
+                            <thead>
+                                <tr>
+                                    <th>Preço/kg</th>
+                                    <th>Quantidade</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for ordem in ordens_compra %}
+
+                                    <tr>
+
+                                        <td>
+                                            R$ {{ "%.2f"|format(ordem.preco_limite_kg) }}
+                                        </td>
+
+                                        <td>
+                                            {{ "%.3f"|format(ordem.quantidade_restante_kg) }} kg
+                                        </td>
+
+                                        <td>
+
+                                            {% if ordem.status == "aberta" %}
+
+                                                <span class="badge bg-success">
+                                                    Aberta
+                                                </span>
+
+                                            {% elif ordem.status == "parcial" %}
+
+                                                <span class="badge bg-warning text-dark">
+                                                    Parcial
+                                                </span>
+
+                                            {% else %}
+
+                                                {{ ordem.status }}
+
+                                            {% endif %}
+
+                                        </td>
+
+                                        <td>
+                                            {% if ordem.usuario_id == current_user.id
+                                            and ordem.status in ["aberta", "parcial"] %}
+
+                                            <form
+                                            method="POST"
+                                            action="{{ url_for('bolsa.cancelar_ordem', ordem_id=ordem.id) }}"
+                                            onsubmit="return confirm('Deseja realmente cancelar esta ordem?');"
+                                        >
+                                            <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}"
+                     >
+
+                                        <button
+                                              type="submit"
+                                              class="btn btn-sm btn-outline-danger"
+                                        >
+                                 Cancelar
+                                       </button>
+                                       </form>
+
+                                    {% else %}
+
+                                   <span class="text-muted">—</span>
+
+                                 {% endif %}
+                                 </td>
+
+                                    </tr>
+
+                                {% else %}
+
+                                    <tr>
+                                        <td
+                                            colspan="4"
+                                            class="text-center text-muted"
+                                        >
+                                            Nenhuma ordem de compra disponível
+                                        </td>
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- LIVRO DE VENDAS -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+
+                <div
+                    class="card-header text-white fw-bold"
+                    style="background:#795548;"
+                >
+                    📕 Livro de Vendas
+                </div>
+
+                <div class="card-body">
+
+                    <p class="text-muted">
+                        Ordens de produtores oferecendo
+                        cacau para negociação.
+                    </p>
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover">
+
+                            <thead>
+                                <tr>
+                                    <th>Preço/kg</th>
+                                    <th>Quantidade</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for ordem in ordens_venda %}
+
+                                    <tr>
+
+                                        <td>
+                                            R$ {{ "%.2f"|format(ordem.preco_limite_kg) }}
+                                        </td>
+
+                                        <td>
+                                            {{ "%.3f"|format(ordem.quantidade_restante_kg) }} kg
+                                        </td>
+
+                                        <td>
+
+                                            {% if ordem.status == "aberta" %}
+
+                                                <span class="badge bg-success">
+                                                    Aberta
+                                                </span>
+
+                                            {% elif ordem.status == "parcial" %}
+
+                                                <span class="badge bg-warning text-dark">
+                                                    Parcial
+                                                </span>
+
+                                            {% else %}
+
+                                                {{ ordem.status }}
+
+                                            {% endif %}
+
+                                        </td>
+
+                                        <!-- AÇÕES DA ORDEM DE VENDA -->
+                                        <td>
+
+                                            {% if ordem.usuario_id == current_user.id
+                                                  and ordem.status in ["aberta", "parcial"] %}
+
+                                                <form
+                                                    method="POST"
+                                                    action="{{ url_for('bolsa.cancelar_ordem', ordem_id=ordem.id) }}"
+                                                    onsubmit="return confirm('Deseja realmente cancelar esta ordem de venda?');"
+                                                >
+
+                                                    <input
+                                                        type="hidden"
+                                                        name="csrf_token"
+                                                        value="{{ csrf_token() }}"
+                                                    >
+
+                                                    <button
+                                                        type="submit"
+                                                        class="btn btn-sm btn-outline-danger"
+                                                    >
+                                                        Cancelar
+                                                    </button>
+
+                                                </form>
+
+                                            {% else %}
+
+                                                <span class="text-muted">—</span>
+
+                                            {% endif %}
+
+                                        </td>
+
+                                    </tr>
+
+                                {% else %}
+
+                                    <tr>
+                                        <td
+                                            colspan="4"
+                                            class="text-center text-muted"
+                                        >
+                                            Nenhuma ordem de venda disponível
+                                        </td>
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MOTOR DE NEGOCIAÇÃO -->
+    <div class="card shadow-sm mt-4">
+
+        <div class="card-body">
+
+            <h5 class="fw-bold">
+                ⚙️ Motor de Negociação Automática
+            </h5>
+
+            <p class="text-muted mb-0">
+                O sistema cruzará ordens compatíveis
+                considerando preço, quantidade,
+                qualidade do cacau e prioridade de chegada.
+                Funcionalidade em desenvolvimento.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

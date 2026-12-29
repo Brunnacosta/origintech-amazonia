@@ -1,0 +1,196 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <h2 class="text-success mb-3">
+        🌱 Nova ordem de venda
+    </h2>
+
+    <p class="text-muted">
+        Publique uma ordem de venda na Bolsa do Cacau
+        da OriginTech Amazônia.
+    </p>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            {% if lotes %}
+
+                <form
+                    method="POST"
+                    action="{{ url_for('bolsa.criar_ordem_venda') }}"
+                >
+
+                    <!-- Proteção CSRF -->
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <!-- Selecionar lote -->
+                    <div class="mb-3">
+
+                        <label
+                            for="lote_id"
+                            class="form-label"
+                        >
+                            Lote de cacau
+                        </label>
+
+                        <select
+                            id="lote_id"
+                            name="lote_id"
+                            class="form-select"
+                            required
+                        >
+
+                            {% for lote in lotes %}
+
+                                <option
+                                    value="{{ lote.id }}"
+                                    {% if lote.saldo_disponivel <= 0 %}
+                                        disabled
+                                    {% endif %}
+                                >
+                                    {{ lote.codigo }}
+                                    — Disponível:
+                                    {{ lote.saldo_disponivel }} kg
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                        <div class="form-text">
+                            O saldo considera as ofertas ativas
+                            no Marketplace e as ordens de venda
+                            já reservadas na Bolsa.
+                        </div>
+
+                    </div>
+
+                    <!-- Quantidade -->
+                    <div class="mb-3">
+
+                        <label
+                            for="quantidade_kg"
+                            class="form-label"
+                        >
+                            Quantidade para venda (kg)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="quantidade_kg"
+                            name="quantidade_kg"
+                            class="form-control"
+                            min="0.001"
+                            step="0.001"
+                            placeholder="Ex.: 100"
+                            required
+                        >
+
+                        <div class="form-text">
+                            Informe a quantidade que deseja
+                            disponibilizar na Bolsa.
+                        </div>
+
+                    </div>
+
+                    <!-- Preço -->
+                    <div class="mb-3">
+
+                        <label
+                            for="preco_limite_kg"
+                            class="form-label"
+                        >
+                            Preço mínimo por kg (R$)
+                        </label>
+
+                        <div class="input-group">
+
+                            <span class="input-group-text">
+                                R$
+                            </span>
+
+                            <input
+                                type="number"
+                                id="preco_limite_kg"
+                                name="preco_limite_kg"
+                                class="form-control"
+                                min="0.01"
+                                step="0.01"
+                                placeholder="Ex.: 25.50"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="form-text">
+                            Este será o preço mínimo desejado
+                            por quilograma.
+                        </div>
+
+                    </div>
+
+                    <!-- Aviso -->
+                    <div class="alert alert-info">
+
+                        <strong>
+                            ℹ️ Antes de publicar
+                        </strong>
+
+                        <p class="mb-0 mt-2">
+                            A quantidade informada será
+                            reservada para esta ordem,
+                            reduzindo o saldo disponível
+                            para novas ofertas e ordens.
+                        </p>
+
+                    </div>
+
+                    <!-- Publicar -->
+                    <button
+                        type="submit"
+                        class="btn btn-success"
+                    >
+                        🌱 Publicar ordem de venda
+                    </button>
+
+                    <a
+                        href="{{ url_for('bolsa.painel') }}"
+                        class="btn btn-outline-secondary ms-2"
+                    >
+                        Voltar para a bolsa
+                    </a>
+
+                </form>
+
+            {% else %}
+
+                <div class="alert alert-warning">
+
+                    Você ainda não possui lotes cadastrados
+                    ou disponíveis para publicação.
+
+                </div>
+
+                <a
+                    href="{{ url_for('bolsa.painel') }}"
+                    class="btn btn-outline-secondary"
+                >
+                    Voltar para a bolsa
+                </a>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

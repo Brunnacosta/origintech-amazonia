@@ -1,0 +1,129 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Nova Ordem de Compra | OriginTech Amazônia
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- TÍTULO -->
+    <h2 class="text-success mb-3">
+        🛒 Nova ordem de compra
+    </h2>
+
+    <p class="text-muted">
+        Informe quanto cacau deseja comprar e
+        o preço máximo que aceita pagar por quilograma.
+    </p>
+
+    <!-- FORMULÁRIO -->
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            <form
+                method="POST"
+                action="{{ url_for('bolsa.criar_ordem_compra') }}"
+            >
+
+                <!-- PROTEÇÃO CSRF -->
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <!-- QUANTIDADE -->
+                <div class="mb-3">
+
+                    <label
+                        for="quantidade_kg"
+                        class="form-label"
+                    >
+                        Quantidade desejada (kg)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="quantidade_kg"
+                        name="quantidade_kg"
+                        class="form-control"
+                        min="0.001"
+                        step="0.001"
+                        placeholder="Ex.: 100"
+                        required
+
+                    >
+
+                </div>
+
+
+<!-- PREÇO MÁXIMO POR KG -->
+<div class="mb-3">
+
+    <label
+        for="preco_limite_kg"
+        class="form-label"
+    >
+        Preço máximo por kg (R$)
+    </label>
+
+    <div class="input-group">
+
+        <span class="input-group-text">
+            R$
+        </span>
+
+        <input
+            type="number"
+            id="preco_limite_kg"
+            name="preco_limite_kg"
+            class="form-control"
+            min="0.01"
+            step="0.01"
+            placeholder="Ex.: 26.00"
+            required
+        >
+
+            </div>
+
+                </div>
+
+
+                <!-- AVISO -->
+                   <div class="alert alert-info">
+                   <strong>ℹ️ Ordem de compra</strong>
+
+                  <p class="mb-0 mt-2">
+                     Sua ordem será registrada na Bolsa do Cacau
+                     e ficará disponível no livro de ordens.
+                     O registro não significa que a compra foi realizada.
+               </p>
+               </div>
+
+                <!-- BOTÕES -->
+                <button
+                     type="submit"
+                     class="btn btn-success"
+                 >
+                     🛒 Publicar ordem de compra
+                </button>
+                <a
+                    href="{{ url_for('bolsa.painel') }}"
+                    class="btn btn-outline-secondary ms-2"
+                >
+                    Voltar para a bolsa
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
