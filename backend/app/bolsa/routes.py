@@ -1,3 +1,13 @@
+# ============================================================
+# INDICADORES DE INTELIGÊNCIA DA BOLSA DO CACAU
+# ============================================================
+
+from app.bolsa.indicadores import (
+    calcular_indicadores_mercado,
+    calcular_indicadores_negociacao,
+    preparar_ordens_validas,
+    validar_identidade_ordens
+)
 
 import math
 from decimal import Decimal, InvalidOperation
@@ -82,15 +92,121 @@ def painel():
         .all()
     )
 
-    melhor_compra = (
-        ordens_compra[0].preco_limite_kg
-        if ordens_compra else None
-    )
 
-    melhor_venda = (
-        ordens_venda[0].preco_limite_kg
-        if ordens_venda else None
-    )
+
+    # ========================================================
+    # INDICADORES DE INTELIGÊNCIA DA BOLSA
+    # ========================================================
+
+    # 1. Inicializar o controle de integridade
+
+    erro_indicadores = False
+
+    # --------------------------------------------------------
+    # 2. Calcular os indicadores com proteção
+    # --------------------------------------------------------
+
+    try:
+
+        # ----------------------------------------------------
+        # 2.1 Validar a identidade global das ordens
+        # ----------------------------------------------------
+
+        validar_identidade_ordens(
+            ordens_compra,
+            ordens_venda
+        )
+
+        # ----------------------------------------------------
+        # 2.2 Preparar as ordens válidas do mercado
+        # ----------------------------------------------------
+
+        compras_validas = preparar_ordens_validas(
+            ordens_compra,
+            "compra"
+        )
+
+        vendas_validas = preparar_ordens_validas(
+            ordens_venda,
+            "venda"
+        )
+
+        # ----------------------------------------------------
+        # 2.3 Verificar se alguma ordem foi descartada
+        # ----------------------------------------------------
+
+        if (
+            len(compras_validas) != len(ordens_compra)
+            or len(vendas_validas) != len(ordens_venda)
+        ):
+            raise ValueError(
+                "Ordens inválidas ou duplicadas "
+                "identificadas no livro de ordens."
+            )
+
+        # ----------------------------------------------------
+        # 2.4 Utilizar os mesmos dados em todo o painel
+        # ----------------------------------------------------
+
+        ordens_compra = compras_validas
+        ordens_venda = vendas_validas
+
+        # Calcular os indicadores de mercado
+
+
+
+        indicadores_mercado = calcular_indicadores_mercado(
+            ordens_compra,
+            ordens_venda
+        )
+
+        # Calcular os indicadores de negociação potencial
+
+        indicadores_negociacao = calcular_indicadores_negociacao(
+            ordens_compra,
+            ordens_venda
+        )
+
+        # Preservar a compatibilidade com o template atual
+
+        melhor_compra = indicadores_mercado[
+            "melhor_preco_compra"
+        ]
+
+        melhor_venda = indicadores_mercado[
+            "melhor_preco_venda"
+        ]
+
+    # --------------------------------------------------------
+    # 3. Tratar inconsistências identificadas
+    # --------------------------------------------------------
+
+    except ValueError as erro:
+
+        # Registrar a inconsistência no log da aplicação
+
+        current_app.logger.error(
+            "Inconsistência nos indicadores da Bolsa: %s",
+            erro
+        )
+
+        # Sinalizar a indisponibilidade dos indicadores
+
+        erro_indicadores = True
+
+        indicadores_mercado = None
+        indicadores_negociacao = None
+
+        melhor_compra = None
+        melhor_venda = None
+
+        # Informar o usuário sem expor detalhes internos
+
+        flash(
+            "Os indicadores da Bolsa estão temporariamente "
+            "indisponíveis devido a uma inconsistência nos dados.",
+            "warning"
+        )
 
     volume_negociado = (
         db.session.query(
@@ -102,13 +218,23 @@ def painel():
         .scalar()
     )
 
+        # Enviar os dados do livro de ordens e os indicadores
+    # de inteligência para o painel da Bolsa do Cacau
+
+    # --------------------------------------------------------
+    # Enviar os dados para o painel da Bolsa do Cacau
+    # --------------------------------------------------------
+
     return render_template(
         "bolsa.html",
         ordens_compra=ordens_compra,
         ordens_venda=ordens_venda,
         melhor_compra=melhor_compra,
         melhor_venda=melhor_venda,
-        volume_negociado=volume_negociado
+        volume_negociado=volume_negociado,
+        indicadores_mercado=indicadores_mercado,
+        indicadores_negociacao=indicadores_negociacao,
+        erro_indicadores=erro_indicadores
     )
 
 

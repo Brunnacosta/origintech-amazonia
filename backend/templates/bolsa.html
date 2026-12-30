@@ -1,92 +1,230 @@
-
 {% extends "base.html" %}
 
 {% block title %}
 Bolsa Digital do Cacau | OriginTech Amazônia
 {% endblock %}
 
-{% block content %}
+{% block extra_css %}
 
-<div class="container py-4">
-
-    <!-- CABEÇALHO -->
-    <div
-        class="p-4 rounded-4 text-white mb-4"
-        style="background: linear-gradient(135deg, #123c23, #287b43);"
+    <!-- Ícones da plataforma -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
     >
 
-        <h1 class="fw-bold">
-            📈 Bolsa Digital do Cacau
-        </h1>
+    <!-- Identidade visual da Bolsa -->
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/bolsa.css') }}"
+    >
 
-        <p class="mb-0">
-            Mercado físico do cacau amazônico |
-            Livro de Ordens e Negociação Automatizada
-        </p>
-
-    </div>
+{% endblock %}
 
 
+{% block content %}
 
-    <!-- ================================================== -->
-    <!-- AÇÕES DA BOLSA DO CACAU                            -->
-    <!-- ================================================== -->
+<div class="bolsa-painel">
 
-    <div class="d-flex justify-content-end flex-wrap gap-2 mb-3">
+    <div class="bolsa-layout">
+                <!-- MENU LATERAL -->
 
-        {% if current_user.is_authenticated %}
+        <aside class="bolsa-sidebar">
 
-            <!-- BOTÃO EXCLUSIVO DO PRODUTOR -->
-            {% if current_user.tipo == "produtor" %}
+            <div class="bolsa-sidebar-logo">
+
+                <i class="bi bi-graph-up-arrow fs-3"></i>
+
+                <div>
+                    <h2>Bolsa do Cacau</h2>
+                    <small>OriginTech Amazônia</small>
+                </div>
+
+            </div>
+
+            <div class="bolsa-menu-titulo">
+                Mercado
+            </div>
+
+            <nav class="bolsa-menu" aria-label="Menu da Bolsa">
+
+                <a
+                    href="{{ url_for('bolsa.painel') }}"
+                    class="bolsa-menu-link ativo"
+                    aria-current="page"
+                >
+                    <i class="bi bi-grid-1x2-fill"></i>
+                    Visão geral
+                </a>
+
+                {% if not erro_indicadores %}
+
+                <a href="#livro-ordens" class="bolsa-menu-link">
+                    <i class="bi bi-book"></i>
+                    Livro de ordens
+                </a>
+                                <a href="#inteligencia" class="bolsa-menu-link">
+                    <i class="bi bi-bar-chart-line"></i>
+                    Inteligência de mercado
+                </a>
+
+                {% endif %}
+
+            </nav>
+
+            {% if current_user.is_authenticated %}
+
+            <div class="bolsa-menu-titulo">
+                Operações
+            </div>
+
+            <nav class="bolsa-menu" aria-label="Operações">
+
+                {% if current_user.tipo == "produtor" %}
 
                 <a
                     href="{{ url_for('bolsa.criar_ordem_venda') }}"
-                    class="btn btn-success"
+                    class="bolsa-menu-link"
                 >
-                    🌱 Nova ordem de venda
+                    <i class="bi bi-arrow-up-right-circle"></i>
+                    Nova ordem de venda
                 </a>
 
-            {% endif %}
-
-            <!-- BOTÃO EXCLUSIVO DO COMPRADOR -->
-            {% if current_user.tipo == "comprador" %}
+                {% endif %}
+                                {% if current_user.tipo == "comprador" %}
 
                 <a
                     href="{{ url_for('bolsa.criar_ordem_compra') }}"
-                    class="btn btn-success"
+                    class="bolsa-menu-link"
                 >
-                    🛒 Nova ordem de compra
+                    <i class="bi bi-cart-plus"></i>
+                    Nova ordem de compra
                 </a>
+
+                {% endif %}
+
+                <a
+                    href="{{ url_for('bolsa.minhas_ordens') }}"
+                    class="bolsa-menu-link"
+                >
+                    <i class="bi bi-clock-history"></i>
+                    Minhas Ordens
+                </a>
+
+            </nav>
 
             {% endif %}
 
-            <!-- HISTÓRICO DE ORDENS DO USUÁRIO -->
-            <a
-                href="{{ url_for('bolsa.minhas_ordens') }}"
-                class="btn btn-outline-success"
+        </aside>
+                <!-- CONTEÚDO PRINCIPAL -->
+
+        <div class="bolsa-conteudo">
+
+            <div class="bolsa-header">
+
+                <div>
+
+                    <h1>
+                        Bolsa Digital do Cacau
+                    </h1>
+
+                    <p>
+                        Mercado físico do cacau amazônico
+                    </p>
+
+                </div>
+
+                <div>
+
+                    <span class="badge rounded-pill bg-light text-success p-3">
+
+                        <i class="bi bi-shield-check me-1"></i>
+
+                        Ambiente de simulação
+
+                    </span>
+
+                </div>
+
+            </div>
+                        <!-- CONTROLE DE INTEGRIDADE -->
+
+            {% if erro_indicadores %}
+
+            <div
+                class="bolsa-alerta-integridade"
+                role="alert"
             >
-                📋 Minhas Ordens
-            </a>
 
-        {% endif %}
+                <i class="bi bi-exclamation-triangle-fill"></i>
 
-    </div>
+                <div>
 
+                    <h3>
+                        Indicadores temporariamente indisponíveis
+                    </h3>
 
+                    <p>
+                        Identificamos uma inconsistência nos dados
+                        do livro de ordens.
+                    </p>
 
-    <!-- INDICADORES -->
-    <div class="row g-3 mb-4">
+                    <p>
+                        A visualização do mercado foi suspensa
+                        temporariamente para preservar a integridade
+                        das informações.
+                    </p>
 
-        <!-- MELHOR COMPRA -->
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
+                </div>
 
-                    <h6 class="text-muted">
+            </div>
+
+            {% else %}
+                        <!-- PREPARAÇÃO DOS INDICADORES -->
+
+            {% set mercado = indicadores_mercado or {} %}
+
+            {% set negociacao = indicadores_negociacao or {} %}
+
+            {% set demanda = mercado.get(
+                'demanda_total_kg',
+                ordens_compra | sum(attribute='quantidade_restante_kg')
+            ) %}
+
+            {% set oferta = mercado.get(
+                'oferta_total_kg',
+                ordens_venda | sum(attribute='quantidade_restante_kg')
+            ) %}
+
+            {% set spread = mercado.get('spread') %}
+
+            {% set volume_potencial = negociacao.get(
+                'volume_potencial_kg'
+            ) %}
+
+            {% set valor_potencial = negociacao.get(
+                'valor_potencial'
+            ) %}
+
+            {% set preco_medio = negociacao.get(
+                'preco_medio_potencial'
+            ) %}
+                        <!-- INDICADORES DO MERCADO -->
+
+            <div class="bolsa-indicadores">
+
+                <!-- MELHOR COMPRA -->
+
+                <div class="bolsa-card bolsa-card-compra">
+
+                    <div class="bolsa-card-titulo">
+
+                        <i class="bi bi-graph-up-arrow me-1"></i>
+
                         Melhor ordem de compra
-                    </h6>
 
-                    <h3 class="text-success fw-bold">
+                    </div>
+
+                    <div class="bolsa-card-valor bolsa-texto-compra">
 
                         {% if melhor_compra is not none %}
 
@@ -98,26 +236,26 @@ Bolsa Digital do Cacau | OriginTech Amazônia
 
                         {% endif %}
 
-                    </h3>
+                    </div>
 
-                    <small>
+                    <div class="bolsa-card-descricao">
                         Preço máximo por kg
-                    </small>
+                    </div>
 
                 </div>
-            </div>
-        </div>
+                <!-- MELHOR VENDA -->
 
-        <!-- MELHOR VENDA -->
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
+                <div class="bolsa-card bolsa-card-venda">
 
-                    <h6 class="text-muted">
+                    <div class="bolsa-card-titulo">
+
+                        <i class="bi bi-graph-down-arrow me-1"></i>
+
                         Melhor ordem de venda
-                    </h6>
 
-                    <h3 class="fw-bold">
+                    </div>
+
+                    <div class="bolsa-card-valor bolsa-texto-venda">
 
                         {% if melhor_venda is not none %}
 
@@ -129,277 +267,586 @@ Bolsa Digital do Cacau | OriginTech Amazônia
 
                         {% endif %}
 
-                    </h3>
+                    </div>
 
-                    <small>
+                    <div class="bolsa-card-descricao">
                         Preço mínimo por kg
-                    </small>
+                    </div>
 
                 </div>
-            </div>
-        </div>
+                <!-- DEMANDA TOTAL -->
 
-        <!-- VOLUME NEGOCIADO -->
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
+                <div class="bolsa-card bolsa-card-volume">
 
-                    <h6 class="text-muted">
+                    <div class="bolsa-card-titulo">
+
+                        <i class="bi bi-cart3 me-1"></i>
+
+                        Demanda total
+
+                    </div>
+
+                    <div class="bolsa-card-valor">
+
+                        {{ "%.3f"|format(demanda) }} kg
+
+                    </div>
+
+                    <div class="bolsa-card-descricao">
+
+                        {{ ordens_compra|length }}
+
+                        {% if ordens_compra|length == 1 %}
+                            ordem de compra
+                        {% else %}
+                            ordens de compra
+                        {% endif %}
+
+                    </div>
+
+                </div>
+                                <!-- OFERTA TOTAL -->
+
+                <div class="bolsa-card bolsa-card-mercado">
+
+                    <div class="bolsa-card-titulo">
+
+                        <i class="bi bi-box-seam me-1"></i>
+
+                        Oferta total
+
+                    </div>
+
+                    <div class="bolsa-card-valor">
+
+                        {{ "%.3f"|format(oferta) }} kg
+
+                    </div>
+
+                    <div class="bolsa-card-descricao">
+
+                        {{ ordens_venda|length }}
+
+                        {% if ordens_venda|length == 1 %}
+                            ordem de venda
+                        {% else %}
+                            ordens de venda
+                        {% endif %}
+
+                    </div>
+
+                </div>
+                                <!-- SPREAD DO MERCADO -->
+
+                <div class="bolsa-card bolsa-card-financeiro">
+
+                    <div class="bolsa-card-titulo">
+
+                        <i class="bi bi-arrow-left-right me-1"></i>
+
+                        Spread do mercado
+
+                    </div>
+
+                    <div class="bolsa-card-valor">
+
+                        {% if spread is not none %}
+
+                            R$ {{ "%.2f"|format(spread) }}
+
+                        {% else %}
+
+                            —
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="bolsa-card-descricao">
+
+                        {% if spread is none %}
+                            Aguardando ordens dos dois lados
+
+                        {% elif spread <= 0 %}
+                            Preços compatíveis
+
+                        {% else %}
+                            Diferença entre compra e venda
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+                                <!-- VOLUME NEGOCIADO -->
+
+                <div class="bolsa-card bolsa-card-compra">
+
+                    <div class="bolsa-card-titulo">
+
+                        <i class="bi bi-check2-circle me-1"></i>
+
                         Volume negociado
-                    </h6>
 
-                    <h3 class="fw-bold">
+                    </div>
+
+                    <div class="bolsa-card-valor">
 
                         {{ "%.3f"|format(volume_negociado) }} kg
 
-                    </h3>
+                    </div>
 
-                    <small>
-                        Volume total registrado na bolsa
-                    </small>
+                    <div class="bolsa-card-descricao">
+
+                    Volume total registrado na bolsa
+
+                    </div>
 
                 </div>
+
             </div>
-        </div>
+                    <!-- INTELIGÊNCIA DE MERCADO -->
 
-    </div>
+            {% set total_mercado = demanda + oferta %}
 
-    <!-- LIVROS DE ORDENS -->
-    <div class="row g-4">
+            {% if total_mercado > 0 %}
 
-        <!-- LIVRO DE COMPRAS -->
-        <div class="col-lg-6">
-            <div class="card shadow-sm h-100">
+                {% set percentual_compra =
+                    (demanda / total_mercado * 100)
+                %}
 
-                <div class="card-header bg-success text-white fw-bold">
-                    📗 Livro de Compras
+                {% set percentual_venda =
+                    (oferta / total_mercado * 100)
+                %}
+
+            {% else %}
+
+                {% set percentual_compra = 0 %}
+                {% set percentual_venda = 0 %}
+
+            {% endif %}
+
+            <div class="bolsa-inteligencia" id="inteligencia">
+
+                <!-- GRÁFICO DE DISTRIBUIÇÃO -->
+
+                <div class="bolsa-grafico-card">
+
+                    <h2 class="bolsa-grafico-titulo">
+
+                        <i class="bi bi-pie-chart me-2"></i>
+                        Distribuição do mercado
+
+                    </h2>
+
+                    <p class="bolsa-grafico-subtitulo">
+                        Participação das ordens de compra e venda
+                        pelo volume disponível
+                    </p>
+                                        {% if total_mercado > 0 %}
+
+                    <div class="bolsa-rosca-area">
+
+                        <div
+                            class="bolsa-rosca"
+                            role="img"
+                            aria-label="Demanda {{ '%.1f'|format(percentual_compra) }}% e oferta {{ '%.1f'|format(percentual_venda) }}%"
+                            style="--percentual-compra: {{ '%.4f'|format(percentual_compra) }}%;"
+                        >
+
+                            <div class="bolsa-rosca-centro">
+
+                                <small>Volume total</small>
+
+                                <strong>
+                                    {{ "%.3f"|format(total_mercado) }}
+                                </strong>
+
+                                <small>kg em ordens</small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    {% else %}
+
+                    <div class="bolsa-vazio">
+
+                        <i class="bi bi-pie-chart fs-1"></i>
+
+                        <p class="mt-3">
+                            Aguardando novas ordens
+                        </p>
+
+                    </div>
+
+                    {% endif %}
+                                        <!-- LEGENDAS -->
+
+                    <div class="bolsa-grafico-legenda">
+
+                        <div class="bolsa-legenda-item">
+
+                            <span
+                                class="bolsa-legenda-cor bolsa-cor-demanda"
+                            ></span>
+
+                            <span>
+                                Demanda
+                                <strong>
+                                    {{ "%.1f"|format(percentual_compra) }}%
+                                </strong>
+                            </span>
+
+                        </div>
+
+                        <div class="bolsa-legenda-item">
+
+                            <span
+                                class="bolsa-legenda-cor bolsa-cor-oferta"
+                            ></span>
+
+                            <span>
+                                Oferta
+                                <strong>
+                                    {{ "%.1f"|format(percentual_venda) }}%
+                                </strong>
+                            </span>
+
+                        </div>
+
+                    </div>
+                                        <!-- BARRA DE DISTRIBUIÇÃO -->
+
+                  <div class="bolsa-distribuicao" aria-hidden="true">
+
+    <div
+        class="bolsa-distribuicao-compra"
+        style="--largura: {{ '%.4f'|format(percentual_compra) }}%;"
+    ></div>
+
+    <div
+        class="bolsa-distribuicao-venda"
+        style="--largura: {{ '%.4f'|format(percentual_venda) }}%;"
+    ></div>
+
+</div>
+
+                    <div class="bolsa-distribuicao-valores">
+
+                        <span class="bolsa-texto-compra">
+
+                            {{ "%.3f"|format(demanda) }} kg
+
+                        </span>
+
+                        <span class="bolsa-texto-venda">
+
+                            {{ "%.3f"|format(oferta) }} kg
+
+                        </span>
+
+                    </div>
+
                 </div>
+                                <!-- NEGOCIAÇÃO POTENCIAL -->
 
-                <div class="card-body">
+                <div class="bolsa-potencial">
 
-                    <p class="text-muted">
-                        Ordens de compradores interessados
-                        em adquirir cacau.
+                    <div class="bolsa-potencial-titulo">
+
+                        <i class="bi bi-lightning-charge-fill me-2"></i>
+
+                        Potencial de negociação
+
+                    </div>
+
+                    <div class="bolsa-potencial-valor">
+
+                        {% if valor_potencial is not none %}
+
+                            R$ {{ "%.2f"|format(valor_potencial) }}
+
+                        {% else %}
+
+                            —
+
+                        {% endif %}
+
+                    </div>
+
+                    <p class="mb-0">
+
+                        Valor financeiro estimado pelo
+                        cruzamento das ordens compatíveis.
+
                     </p>
 
-                    <div class="table-responsive">
+                    <div class="bolsa-potencial-detalhes">
+                                                <div class="bolsa-potencial-linha">
 
-                        <table class="table table-hover">
+                            <span>Volume potencial</span>
+
+                            <strong>
+
+                                {% if volume_potencial is not none %}
+
+                                    {{ "%.3f"|format(volume_potencial) }} kg
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+                        <div class="bolsa-potencial-linha">
+
+                            <span>Preço médio ponderado</span>
+
+                            <strong>
+
+                                {% if preco_medio is not none %}
+
+                                    R$ {{ "%.2f"|format(preco_medio) }}/kg
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+                                                <div class="bolsa-potencial-linha">
+
+                            <span>Cruzamentos possíveis</span>
+
+                            <strong>
+
+                                {{ negociacao.get('total_cruzamentos', '—') }}
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <div class="bolsa-aviso-simulacao">
+
+                        <i class="bi bi-shield-check me-2"></i>
+
+                        Simulação informativa.
+                        Nenhuma negociação real ou transação
+                        financeira é executada automaticamente.
+
+                    </div>
+
+                </div>
+
+            </div>
+                        <!-- LIVROS DE ORDENS -->
+
+            <div class="bolsa-livros" id="livro-ordens">
+
+                {% for lado, ordens in [
+                    ('compra', ordens_compra),
+                    ('venda', ordens_venda)
+                ] %}
+
+                {% set maior_quantidade =
+                    ordens
+                    | map(attribute='quantidade_restante_kg')
+                    | max
+                    | default(0)
+                %}
+
+                <div class="bolsa-livro bolsa-livro-{{ lado }}">
+
+                    <div class="bolsa-livro-header">
+
+                        <h2>
+
+                            {% if lado == 'compra' %}
+
+                                <i class="bi bi-arrow-up-circle me-2"></i>
+                                Livro de Compras
+
+                            {% else %}
+
+                                <i class="bi bi-arrow-down-circle me-2"></i>
+                                Livro de Vendas
+
+                            {% endif %}
+
+                        </h2>
+                                                <span class="bolsa-contador">
+
+                            {{ ordens|length }}
+
+                            {% if ordens|length == 1 %}
+                                ordem
+                            {% else %}
+                                ordens
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+                    <div class="bolsa-tabela-container">
+
+                        <table class="bolsa-tabela">
 
                             <thead>
+
                                 <tr>
-                                    <th>Preço/kg</th>
-                                    <th>Quantidade</th>
-                                    <th>Status</th>
-                                    <th>Ações</th>
+                                    <th scope="col">Preço/kg</th>
+                                    <th scope="col">Quantidade</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Ações</th>
                                 </tr>
+
                             </thead>
 
                             <tbody>
 
-                                {% for ordem in ordens_compra %}
+                                {% for ordem in ordens %}
+                                                                {% if maior_quantidade > 0 %}
 
-                                    <tr>
+                                    {% set profundidade =
+                                        (
+                                            ordem.quantidade_restante_kg
+                                            / maior_quantidade
+                                        ) * 100
+                                    %}
 
-                                        <td>
-                                            R$ {{ "%.2f"|format(ordem.preco_limite_kg) }}
-                                        </td>
+                                {% else %}
 
-                                        <td>
+                                    {% set profundidade = 0 %}
+
+                                {% endif %}
+
+                                <tr>
+
+                                    <td class="bolsa-preco-{{ lado }}">
+
+                                        R$ {{ "%.2f"|format(ordem.preco_limite_kg) }}
+
+                                    </td>
+
+                                    <td class="bolsa-profundidade">
+
+                                        <div
+                                            class="bolsa-barra bolsa-barra-{{ lado }}"
+                                            style="--largura: {{ '%.4f'|format(profundidade) }}%;"
+                                            aria-hidden="true"
+                                        ></div>
+
+                                        <span class="bolsa-quantidade">
+
                                             {{ "%.3f"|format(ordem.quantidade_restante_kg) }} kg
-                                        </td>
 
-                                        <td>
+                                        </span>
 
-                                            {% if ordem.status == "aberta" %}
+                                    </td>
+                                                                        <td>
 
-                                                <span class="badge bg-success">
-                                                    Aberta
-                                                </span>
+                                        {% if ordem.status == "aberta" %}
 
-                                            {% elif ordem.status == "parcial" %}
+                                            <span class="badge rounded-pill bg-success">
+                                                Aberta
+                                            </span>
 
-                                                <span class="badge bg-warning text-dark">
-                                                    Parcial
-                                                </span>
+                                        {% elif ordem.status == "parcial" %}
 
-                                            {% else %}
+                                            <span class="badge rounded-pill bg-warning text-dark">
+                                                Parcial
+                                            </span>
 
+                                        {% else %}
+
+                                            <span class="badge bg-secondary">
                                                 {{ ordem.status }}
+                                            </span>
 
-                                            {% endif %}
+                                        {% endif %}
 
-                                        </td>
+                                    </td>
+                                                                        <td>
 
-                                        <td>
-                                            {% if ordem.usuario_id == current_user.id
+                                        {% if current_user.is_authenticated
+                                            and ordem.usuario_id == current_user.id
                                             and ordem.status in ["aberta", "parcial"] %}
 
-                                            <form
+                                        <form
                                             method="POST"
                                             action="{{ url_for('bolsa.cancelar_ordem', ordem_id=ordem.id) }}"
                                             onsubmit="return confirm('Deseja realmente cancelar esta ordem?');"
                                         >
+
                                             <input
-                                            type="hidden"
-                                            name="csrf_token"
-                                            value="{{ csrf_token() }}"
-                     >
+                                                type="hidden"
+                                                name="csrf_token"
+                                                value="{{ csrf_token() }}"
+                                            >
 
-                                        <button
-                                              type="submit"
-                                              class="btn btn-sm btn-outline-danger"
-                                        >
-                                 Cancelar
-                                       </button>
-                                       </form>
+                                            <button
+                                                type="submit"
+                                                class="bolsa-btn-cancelar"
+                                            >
 
-                                    {% else %}
+                                                <i class="bi bi-x-circle"></i>
+                                                Cancelar
 
-                                   <span class="text-muted">—</span>
+                                            </button>
 
-                                 {% endif %}
-                                 </td>
+                                        </form>
 
-                                    </tr>
+                                        {% else %}
 
-                                {% else %}
+                                            <span class="text-muted">—</span>
 
-                                    <tr>
-                                        <td
-                                            colspan="4"
-                                            class="text-center text-muted"
-                                        >
-                                            Nenhuma ordem de compra disponível
-                                        </td>
-                                    </tr>
+                                        {% endif %}
 
-                                {% endfor %}
+                                    </td>
 
-                            </tbody>
-
-                        </table>
-
-                    </div>
-
-                </div>
-            </div>
-        </div>
-
-        <!-- LIVRO DE VENDAS -->
-        <div class="col-lg-6">
-            <div class="card shadow-sm h-100">
-
-                <div
-                    class="card-header text-white fw-bold"
-                    style="background:#795548;"
-                >
-                    📕 Livro de Vendas
-                </div>
-
-                <div class="card-body">
-
-                    <p class="text-muted">
-                        Ordens de produtores oferecendo
-                        cacau para negociação.
-                    </p>
-
-                    <div class="table-responsive">
-
-                        <table class="table table-hover">
-
-                            <thead>
-                                <tr>
-                                    <th>Preço/kg</th>
-                                    <th>Quantidade</th>
-                                    <th>Status</th>
-                                    <th>Ações</th>
                                 </tr>
-                            </thead>
+                                                                {% else %}
 
-                            <tbody>
+                                <tr>
 
-                                {% for ordem in ordens_venda %}
+                                    <td colspan="4">
 
-                                    <tr>
+                                        <div class="bolsa-vazio">
 
-                                        <td>
-                                            R$ {{ "%.2f"|format(ordem.preco_limite_kg) }}
-                                        </td>
+                                            <i class="bi bi-inbox fs-2"></i>
 
-                                        <td>
-                                            {{ "%.3f"|format(ordem.quantidade_restante_kg) }} kg
-                                        </td>
+                                            <p class="mt-3 mb-0">
 
-                                        <td>
+                                                {% if lado == "compra" %}
 
-                                            {% if ordem.status == "aberta" %}
+                                                    Nenhuma ordem de compra disponível
 
-                                                <span class="badge bg-success">
-                                                    Aberta
-                                                </span>
+                                                {% else %}
 
-                                            {% elif ordem.status == "parcial" %}
+                                                    Nenhuma ordem de venda disponível
 
-                                                <span class="badge bg-warning text-dark">
-                                                    Parcial
-                                                </span>
+                                                {% endif %}
 
-                                            {% else %}
+                                            </p>
 
-                                                {{ ordem.status }}
+                                        </div>
 
-                                            {% endif %}
+                                    </td>
 
-                                        </td>
-
-                                        <!-- AÇÕES DA ORDEM DE VENDA -->
-                                        <td>
-
-                                            {% if ordem.usuario_id == current_user.id
-                                                  and ordem.status in ["aberta", "parcial"] %}
-
-                                                <form
-                                                    method="POST"
-                                                    action="{{ url_for('bolsa.cancelar_ordem', ordem_id=ordem.id) }}"
-                                                    onsubmit="return confirm('Deseja realmente cancelar esta ordem de venda?');"
-                                                >
-
-                                                    <input
-                                                        type="hidden"
-                                                        name="csrf_token"
-                                                        value="{{ csrf_token() }}"
-                                                    >
-
-                                                    <button
-                                                        type="submit"
-                                                        class="btn btn-sm btn-outline-danger"
-                                                    >
-                                                        Cancelar
-                                                    </button>
-
-                                                </form>
-
-                                            {% else %}
-
-                                                <span class="text-muted">—</span>
-
-                                            {% endif %}
-
-                                        </td>
-
-                                    </tr>
-
-                                {% else %}
-
-                                    <tr>
-                                        <td
-                                            colspan="4"
-                                            class="text-center text-muted"
-                                        >
-                                            Nenhuma ordem de venda disponível
-                                        </td>
-                                    </tr>
+                                </tr>
 
                                 {% endfor %}
 
@@ -410,26 +857,44 @@ Bolsa Digital do Cacau | OriginTech Amazônia
                     </div>
 
                 </div>
+
+                {% endfor %}
+
             </div>
-        </div>
 
-    </div>
+            {% endif %}
+                        <!-- MOTOR DE SIMULAÇÃO -->
 
-    <!-- MOTOR DE NEGOCIAÇÃO -->
-    <div class="card shadow-sm mt-4">
+            <div class="bolsa-card">
 
-        <div class="card-body">
+                <div class="d-flex align-items-start gap-3">
 
-            <h5 class="fw-bold">
-                ⚙️ Motor de Negociação Automática
-            </h5>
+                    <i class="bi bi-cpu fs-3 text-success"></i>
 
-            <p class="text-muted mb-0">
-                O sistema cruzará ordens compatíveis
-                considerando preço, quantidade,
-                qualidade do cacau e prioridade de chegada.
-                Funcionalidade em desenvolvimento.
-            </p>
+                    <div>
+
+                        <h5 class="fw-bold">
+
+                            Motor de Simulação de Negociações
+
+                        </h5>
+
+                        <p class="text-muted mb-0">
+
+                            O sistema simula o cruzamento de ordens
+                            compatíveis, considerando preço,
+                            quantidade e prioridade de chegada.
+
+                            Nenhuma transação financeira ou negociação
+                            real é executada automaticamente.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
 
         </div>
 

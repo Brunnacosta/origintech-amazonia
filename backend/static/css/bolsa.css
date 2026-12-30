@@ -1,0 +1,1032 @@
+/* ============================================================
+   ORIGINTECH AMAZÔNIA
+   BOLSA DIGITAL DO CACAU
+   ============================================================ */
+
+.bolsa-painel {
+    --bolsa-primary: #123C23;
+    --bolsa-secondary: #10B981;
+    --bolsa-gold: #D4A853;
+    --bolsa-cacau: #795548;
+
+    --bolsa-background: #F3F6F4;
+    --bolsa-white: #FFFFFF;
+
+    --bolsa-text: #172B24;
+    --bolsa-muted: #64748B;
+
+    --bolsa-compra: #047857;
+    --bolsa-venda: #DC2626;
+
+    --bolsa-border: #E2E8E5;
+    --bolsa-radius: 18px;
+
+    background: var(--bolsa-background);
+    color: var(--bolsa-text);
+
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+
+    min-height: 100vh;
+    width: 100%;
+    padding: 24px;
+}
+/* ============================================================
+   ESTRUTURA PRINCIPAL
+   ============================================================ */
+
+.bolsa-layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 24px;
+
+    max-width: 1800px;
+    margin: 0 auto;
+}
+
+.bolsa-conteudo {
+    min-width: 0;
+}
+
+.bolsa-sidebar {
+    background: var(--bolsa-primary);
+    border-radius: 22px;
+    padding: 24px 18px;
+
+    color: white;
+    align-self: start;
+
+    position: sticky;
+    top: 20px;
+
+    box-shadow: 0 8px 30px rgba(18, 60, 35, 0.12);
+}
+/* ============================================================
+   RESPONSIVIDADE
+   ============================================================ */
+
+@media (max-width: 991px) {
+
+    .bolsa-painel {
+        padding: 16px;
+    }
+
+    .bolsa-layout {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .bolsa-sidebar {
+        position: static;
+    }
+}
+
+@media (max-width: 576px) {
+
+    .bolsa-painel {
+        padding: 12px;
+    }
+}
+/* ============================================================
+   CABEÇALHO DA BOLSA
+   ============================================================ */
+
+.bolsa-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+
+    background: linear-gradient(
+        120deg,
+        #123C23 0%,
+        #166534 100%
+    );
+
+    padding: 32px;
+    border-radius: 22px;
+    margin-bottom: 24px;
+
+    color: white;
+    box-shadow: 0 8px 24px rgba(18, 60, 35, 0.15);
+}
+
+.bolsa-header h1 {
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 700;
+    letter-spacing: -0.8px;
+    margin-bottom: 8px;
+}
+
+.bolsa-header p {
+    color: #D1FAE5;
+    font-size: 15px;
+    margin: 0;
+}
+/* ============================================================
+   GRID DOS INDICADORES
+   ============================================================ */
+
+.bolsa-indicadores {
+    display: grid;
+
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(220px, 100%), 1fr)
+    );
+
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.bolsa-card {
+    background: var(--bolsa-white);
+
+    border: 1px solid var(--bolsa-border);
+    border-radius: var(--bolsa-radius);
+
+    padding: 22px;
+    min-width: 0;
+
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.035);
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.bolsa-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+}
+/* ============================================================
+   VALORES DOS INDICADORES
+   ============================================================ */
+
+.bolsa-card-titulo {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--bolsa-muted);
+
+    margin-bottom: 12px;
+}
+
+.bolsa-card-valor {
+    font-size: clamp(23px, 2vw, 30px);
+    font-weight: 700;
+    letter-spacing: -0.6px;
+
+    color: var(--bolsa-text);
+    overflow-wrap: anywhere;
+}
+
+.bolsa-card-descricao {
+    font-size: 13px;
+    color: var(--bolsa-muted);
+
+    margin-top: 8px;
+}
+
+.bolsa-texto-compra {
+    color: var(--bolsa-compra);
+}
+
+.bolsa-texto-venda {
+    color: var(--bolsa-venda);
+}
+
+.bolsa-texto-cacau {
+    color: var(--bolsa-cacau);
+}
+/* ============================================================
+   IDENTIFICAÇÃO VISUAL DOS INDICADORES
+   ============================================================ */
+
+.bolsa-card-compra {
+    border-top: 4px solid #10B981;
+}
+
+.bolsa-card-venda {
+    border-top: 4px solid #EF4444;
+}
+
+.bolsa-card-volume {
+    border-top: 4px solid #3B82F6;
+}
+
+.bolsa-card-financeiro {
+    border-top: 4px solid #D4A853;
+}
+
+.bolsa-card-mercado {
+    border-top: 4px solid #795548;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .bolsa-card {
+        transition: none;
+    }
+
+    .bolsa-card:hover {
+        transform: none;
+    }
+}
+/* ============================================================
+   LIVROS DE ORDENS
+   ============================================================ */
+
+.bolsa-livros {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.bolsa-livro {
+    background: var(--bolsa-white);
+    border: 1px solid var(--bolsa-border);
+    border-radius: var(--bolsa-radius);
+
+    overflow: hidden;
+    min-width: 0;
+
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+}
+
+.bolsa-livro-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 10px;
+    padding: 20px 22px;
+}
+
+.bolsa-livro-header h2 {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+}
+/* ============================================================
+   CORES DOS LIVROS
+   ============================================================ */
+
+.bolsa-livro-compra .bolsa-livro-header {
+    background: #ECFDF5;
+    color: #047857;
+
+    border-bottom: 1px solid #D1FAE5;
+}
+
+.bolsa-livro-venda .bolsa-livro-header {
+    background: #FEF2F2;
+    color: #B91C1C;
+
+    border-bottom: 1px solid #FEE2E2;
+}
+
+.bolsa-contador {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    padding: 5px 12px;
+    border-radius: 30px;
+}
+
+.bolsa-livro-compra .bolsa-contador {
+    background: #D1FAE5;
+}
+
+.bolsa-livro-venda .bolsa-contador {
+    background: #FEE2E2;
+}
+/* ============================================================
+   TABELAS DO LIVRO DE ORDENS
+   ============================================================ */
+
+.bolsa-tabela-container {
+    overflow-x: auto;
+}
+
+.bolsa-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+.bolsa-tabela th {
+    background: #F8FAF9;
+    color: var(--bolsa-muted);
+
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+
+    padding: 15px 18px;
+    white-space: nowrap;
+}
+
+.bolsa-tabela td {
+    padding: 16px 18px;
+    border-bottom: 1px solid #EDF2EF;
+
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.bolsa-tabela tbody tr:last-child td {
+    border-bottom: none;
+}
+/* ============================================================
+   INTERAÇÃO DAS TABELAS
+   ============================================================ */
+
+.bolsa-tabela tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.bolsa-livro-compra tbody tr:hover {
+    background-color: #F0FDF4;
+}
+
+.bolsa-livro-venda tbody tr:hover {
+    background-color: #FFF5F5;
+}
+
+.bolsa-preco-compra {
+    color: #047857;
+    font-weight: 700;
+}
+
+.bolsa-preco-venda {
+    color: #B91C1C;
+    font-weight: 700;
+}
+
+.bolsa-quantidade {
+    font-weight: 600;
+    color: var(--bolsa-text);
+}
+
+.bolsa-ordem-id {
+    color: var(--bolsa-muted);
+    font-size: 13px;
+}
+
+.bolsa-numero {
+    text-align: right;
+}
+/* ============================================================
+   PROFUNDIDADE DO MERCADO
+   ============================================================ */
+
+.bolsa-profundidade {
+    position: relative;
+    isolation: isolate;
+}
+
+.bolsa-barra {
+    position: absolute;
+
+    top: 5px;
+    bottom: 5px;
+    right: 0;
+
+    border-radius: 5px;
+
+    max-width: 100%;
+    z-index: -1;
+
+    pointer-events: none;
+}
+
+.bolsa-barra-compra {
+    background: rgba(16, 185, 129, 0.14);
+}
+
+.bolsa-barra-venda {
+    background: rgba(239, 68, 68, 0.13);
+}
+/* ============================================================
+   LIVRO SEM ORDENS
+   ============================================================ */
+
+.bolsa-vazio {
+    text-align: center;
+
+    padding: 40px 20px;
+    color: var(--bolsa-muted);
+
+    font-size: 14px;
+}
+
+/* ============================================================
+   RESPONSIVIDADE DOS LIVROS
+   ============================================================ */
+
+@media (max-width: 1200px) {
+
+    .bolsa-livros {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 576px) {
+
+    .bolsa-tabela th,
+    .bolsa-tabela td {
+        padding: 12px;
+    }
+
+    .bolsa-livro-header {
+        padding: 16px;
+    }
+
+    .bolsa-livro-header h2 {
+        font-size: 16px;
+    }
+}
+/* ============================================================
+   INTELIGÊNCIA DE MERCADO
+   ============================================================ */
+
+.bolsa-inteligencia {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.bolsa-grafico-card {
+    background: var(--bolsa-white);
+
+    border: 1px solid var(--bolsa-border);
+    border-radius: var(--bolsa-radius);
+
+    padding: 24px;
+    min-width: 0;
+
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+}
+
+.bolsa-grafico-titulo {
+    font-size: 18px;
+    font-weight: 700;
+
+    color: var(--bolsa-text);
+    margin-bottom: 6px;
+}
+
+.bolsa-grafico-subtitulo {
+    font-size: 13px;
+    color: var(--bolsa-muted);
+
+    margin-bottom: 24px;
+}
+/* ============================================================
+   ÁREA DOS GRÁFICOS
+   ============================================================ */
+
+.bolsa-grafico-container {
+    position: relative;
+
+    width: 100%;
+    height: 280px;
+
+    margin: 10px auto;
+}
+
+.bolsa-grafico-container canvas {
+    max-width: 100%;
+}
+
+.bolsa-grafico-legenda {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 24px;
+    margin-top: 20px;
+
+    font-size: 14px;
+    color: var(--bolsa-muted);
+}
+
+.bolsa-legenda-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bolsa-legenda-cor {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+/* ============================================================
+   DISTRIBUIÇÃO DE OFERTA E DEMANDA
+   ============================================================ */
+
+.bolsa-cor-demanda {
+    background: #10B981;
+}
+
+.bolsa-cor-oferta {
+    background: #EF4444;
+}
+
+.bolsa-distribuicao {
+    display: flex;
+
+    width: 100%;
+    height: 14px;
+
+    background: #EDF2EF;
+    border-radius: 20px;
+    overflow: hidden;
+
+    margin: 20px 0;
+}
+
+.bolsa-distribuicao-compra {
+    background: #10B981;
+}
+
+.bolsa-distribuicao-venda {
+    background: #EF4444;
+}
+
+.bolsa-distribuicao-valores {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 600;
+}
+/* ============================================================
+   NEGOCIAÇÃO POTENCIAL
+   ============================================================ */
+
+.bolsa-potencial {
+    background: linear-gradient(
+        135deg,
+        #123C23 0%,
+        #174E32 100%
+    );
+
+    color: white;
+    padding: 26px;
+
+    border-radius: 20px;
+    min-width: 0;
+
+    box-shadow: 0 8px 24px rgba(18, 60, 35, 0.16);
+}
+
+.bolsa-potencial-titulo {
+    font-size: 16px;
+    font-weight: 600;
+    color: #D1FAE5;
+
+    margin-bottom: 18px;
+}
+
+.bolsa-potencial-valor {
+    font-size: clamp(28px, 3vw, 40px);
+    font-weight: 700;
+
+    color: #F5D58A;
+
+    letter-spacing: -1px;
+    overflow-wrap: anywhere;
+
+    margin-bottom: 12px;
+}
+/* ============================================================
+   DETALHES DA SIMULAÇÃO
+   ============================================================ */
+
+.bolsa-potencial-detalhes {
+    display: flex;
+    flex-direction: column;
+
+    gap: 14px;
+    margin-top: 24px;
+}
+
+.bolsa-potencial-linha {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+
+    font-size: 14px;
+}
+
+.bolsa-potencial-linha span {
+    color: #D1FAE5;
+}
+
+.bolsa-potencial-linha strong {
+    color: white;
+    font-weight: 600;
+}
+
+.bolsa-aviso-simulacao {
+    margin-top: 20px;
+    padding: 12px;
+
+    background: rgba(255, 255, 255, 0.09);
+    border-radius: 10px;
+
+    font-size: 13px;
+    color: #ECFDF5;
+}
+/* ============================================================
+   RESPONSIVIDADE DOS GRÁFICOS
+   ============================================================ */
+
+@media (max-width: 1100px) {
+
+    .bolsa-inteligencia {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 576px) {
+
+    .bolsa-grafico-card {
+        padding: 18px;
+    }
+
+    .bolsa-grafico-container {
+        height: 220px;
+    }
+
+    .bolsa-potencial {
+        padding: 20px;
+    }
+
+    .bolsa-grafico-legenda {
+        gap: 14px;
+    }
+}
+/* ============================================================
+   IDENTIDADE DO MENU LATERAL
+   ============================================================ */
+
+.bolsa-sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 8px 10px 24px;
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    margin-bottom: 24px;
+}
+
+.bolsa-sidebar-logo h2 {
+    font-size: 19px;
+    font-weight: 700;
+    color: white;
+
+    margin: 0;
+}
+
+.bolsa-sidebar-logo small {
+    font-size: 12px;
+    color: #A7F3D0;
+}
+
+.bolsa-menu-titulo {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+
+    color: #A7F3D0;
+
+    margin: 24px 12px 12px;
+}
+/* ============================================================
+   NAVEGAÇÃO LATERAL
+   ============================================================ */
+
+.bolsa-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.bolsa-menu-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 13px 16px;
+    border-radius: 12px;
+
+    color: #E2E8F0;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+
+    transition: background-color 0.2s ease;
+}
+
+.bolsa-menu-link:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: white;
+}
+
+.bolsa-menu-link.ativo {
+    background: #047857;
+    color: white;
+    font-weight: 600;
+}
+
+.bolsa-menu-link i {
+    font-size: 19px;
+}
+/* ============================================================
+   BOTÕES DA BOLSA
+   ============================================================ */
+
+.bolsa-acoes {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 12px;
+}
+
+.bolsa-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+    padding: 12px 20px;
+
+    border: 1px solid transparent;
+    border-radius: 12px;
+
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.bolsa-btn:focus-visible,
+.bolsa-menu-link:focus-visible {
+    outline: 3px solid #D4A853;
+    outline-offset: 4px;
+}
+/* ============================================================
+   AÇÕES COMERCIAIS
+   ============================================================ */
+
+.bolsa-btn-compra {
+    background: #047857;
+    color: white;
+}
+
+.bolsa-btn-compra:hover {
+    background: #065F46;
+    color: white;
+}
+
+.bolsa-btn-venda {
+    background: #B91C1C;
+    color: white;
+}
+
+.bolsa-btn-venda:hover {
+    background: #991B1B;
+    color: white;
+}
+
+.bolsa-btn-ordens {
+    background: white;
+    color: #123C23;
+    border-color: #D6E4DB;
+}
+
+.bolsa-btn-ordens:hover {
+    background: #ECFDF5;
+    color: #065F46;
+}
+
+.bolsa-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+/* ============================================================
+   CANCELAMENTO DE ORDENS
+   ============================================================ */
+
+.bolsa-btn-cancelar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 6px;
+
+    background: #FEF2F2;
+    color: #B91C1C;
+
+    border: 1px solid #FECACA;
+    border-radius: 8px;
+
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.bolsa-btn-cancelar:hover {
+    background: #B91C1C;
+    color: white;
+}
+
+.bolsa-btn-cancelar:focus-visible {
+    outline: 3px solid #B91C1C;
+    outline-offset: 3px;
+}
+/* ============================================================
+   ALERTA DE INTEGRIDADE
+   ============================================================ */
+
+.bolsa-alerta-integridade {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 16px;
+    padding: 24px;
+
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-left: 5px solid #D97706;
+
+    border-radius: 16px;
+    margin-bottom: 24px;
+
+    color: #92400E;
+}
+
+.bolsa-alerta-integridade i {
+    font-size: 26px;
+}
+
+.bolsa-alerta-integridade h3 {
+    font-size: 17px;
+    font-weight: 700;
+
+    margin-bottom: 8px;
+}
+
+.bolsa-alerta-integridade p {
+    font-size: 14px;
+    line-height: 1.6;
+
+    margin: 0;
+}
+/* ============================================================
+   RESPONSIVIDADE DO MENU E BOTÕES
+   ============================================================ */
+
+@media (max-width: 991px) {
+
+    .bolsa-menu {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .bolsa-sidebar {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 576px) {
+
+    .bolsa-header {
+        padding: 22px;
+    }
+
+    .bolsa-acoes {
+        width: 100%;
+        flex-direction: column;
+    }
+
+    .bolsa-btn {
+        width: 100%;
+    }
+
+    .bolsa-menu {
+        flex-direction: column;
+    }
+
+    .bolsa-alerta-integridade {
+        padding: 18px;
+    }
+}
+/* ============================================================
+   GRÁFICO DE ROSCA DINÂMICO
+   ============================================================ */
+
+.bolsa-rosca-area {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 16px 0;
+}
+
+.bolsa-rosca {
+    display: grid;
+    place-items: center;
+
+    width: min(260px, 100%);
+    aspect-ratio: 1;
+
+    border-radius: 50%;
+
+    background: conic-gradient(
+        #10B981 0% var(--percentual-compra),
+        #EF4444 var(--percentual-compra) 100%
+    );
+
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
+}
+.bolsa-rosca-centro {
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 75%;
+    aspect-ratio: 1;
+
+    border-radius: 50%;
+    background: white;
+
+    text-align: center;
+    padding: 12px;
+
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.bolsa-rosca-centro strong {
+    font-size: clamp(18px, 2vw, 26px);
+    font-weight: 700;
+
+    color: var(--bolsa-primary);
+    overflow-wrap: anywhere;
+    max-width: 100%;
+}
+
+.bolsa-rosca-centro small {
+    font-size: 13px;
+    color: var(--bolsa-muted);
+}
+.bolsa-distribuicao-compra,
+.bolsa-distribuicao-venda {
+    width: var(--largura, 0%);
+}
+/* ============================================================
+   LARGURA DINÂMICA DA PROFUNDIDADE
+   ============================================================ */
+
+.bolsa-barra {
+    width: var(--largura, 0%);
+}

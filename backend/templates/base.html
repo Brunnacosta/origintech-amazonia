@@ -36,6 +36,12 @@
         href="{{ url_for('static', filename='css/style.css') }}"
     >
 
+    <!-- ========================================================
+         CSS ESPECÍFICO DE CADA PÁGINA
+    ========================================================= -->
+
+    {% block extra_css %}{% endblock %}
+
 </head>
 
 
