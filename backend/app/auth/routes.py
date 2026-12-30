@@ -1,3 +1,13 @@
+from decimal import DecimalException
+
+from flask import current_app
+
+from app.dashboard.indicadores_produtor import (
+    calcular_indicadores_producao,
+    calcular_indicadores_estoque,
+    calcular_indicadores_comerciais
+)
+
 from datetime import timezone
 from zoneinfo import ZoneInfo
 import math
@@ -242,15 +252,43 @@ def logout():
 @login_required
 def dashboard():
 
-    # Dashboard do comprador
     if current_user.tipo == "comprador":
+        return render_template("dashboard_comprador.html")
 
-        return render_template(
-            "dashboard_comprador.html"
+    if current_user.tipo != "produtor":
+        abort(403)
+
+    erro_indicadores = False
+
+    try:
+        producao = calcular_indicadores_producao(current_user.id)
+        estoque = calcular_indicadores_estoque(current_user.id)
+        comercial = calcular_indicadores_comerciais(current_user.id)
+
+    except (ValueError, DecimalException) as erro:
+
+        current_app.logger.error(
+            "Inconsistência no dashboard do produtor %s: %s",
+            current_user.id, erro
         )
 
-    # Dashboard do produtor
-    return render_template("dashboard.html")
+        erro_indicadores = True
+        producao = None
+        estoque = None
+        comercial = None
+
+        flash(
+            "Indicadores temporariamente indisponíveis.",
+            "warning"
+        )
+
+    return render_template(
+        "dashboard.html",
+        indicadores_producao=producao,
+        indicadores_estoque=estoque,
+        indicadores_comerciais=comercial,
+        erro_indicadores=erro_indicadores
+    )
 
 
 # ============================================================

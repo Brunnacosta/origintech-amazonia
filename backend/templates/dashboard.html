@@ -1,503 +1,238 @@
 {% extends "base.html" %}
 
 {% block title %}
-Dashboard - OriginTech Amazônia
+Dashboard do Produtor | OriginTech Amazônia
 {% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard_produtor.css') }}">
+{% endblock %}
+
+{% macro numero_br(valor, casas=3) -%}
+    {{ "{:,.{}f}".format(valor, casas).replace(",", "|").replace(".", ",").replace("|", ".") }}
+{%- endmacro %}
 
 {% block content %}
+<div class="produtor-painel">
+    <div class="prod-layout">
 
-<div class="container py-4 py-md-5">
+                <aside class="prod-sidebar">
 
+            <!-- MENU RETRÁTIL MOBILE -->
 
-    <!-- =====================================================
-         CABEÇALHO
-    ====================================================== -->
+            <button
+                class="prod-menu-mobile d-lg-none"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#menuProdutor"
+                aria-expanded="false"
+                aria-controls="menuProdutor"
+            >
+                <i class="bi bi-list"></i>
 
-    <div class="mb-4">
+                Menu do produtor
 
-        <div class="d-flex align-items-center gap-3">
+                <i class="bi bi-chevron-down ms-auto"></i>
+
+            </button>
 
             <div
-                style="font-size: 2.5rem;"
-                aria-hidden="true"
+                class="collapse d-lg-block"
+                id="menuProdutor"
             >
-                🌱
+
+            <div class="prod-side-brand">
+                <h2><i class="bi bi-tree me-2"></i>Meu Cacau</h2>
+                <small>OriginTech Amazônia</small>
             </div>
 
-            <div>
+            {% set menus = [
+                ("Gestão rural", [
+                    ("auth.dashboard", "grid-1x2-fill", "Visão geral"),
+                    ("auth.minha_propriedade", "house", "Minhas propriedades"),
+                    ("lotes.meus_lotes", "box-seam", "Meus lotes"),
+                    ("main.consultar_lote", "qr-code-scan", "Consultar lote")
+                ]),
+                ("Comercialização", [
+                    ("auth.interesses_recebidos", "chat-dots", "Interesses recebidos"),
+                    ("bolsa.painel", "graph-up-arrow", "Bolsa do Cacau"),
+                    ("bolsa.minhas_ordens", "clock-history", "Minhas ordens")
+                ])
+            ] %}
 
-                <h1 class="fw-bold mb-1">
-                    Olá, {{ current_user.nome }}!
-                </h1>
-
-                <p class="text-muted mb-0">
-                    Gerencie suas propriedades e seus lotes de cacau.
-                </p>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <!-- =====================================================
-         RESUMO
-    ====================================================== -->
-
-    {% set total_propriedades = current_user.propriedades|length %}
-
-    {% set total_lotes = namespace(valor=0) %}
-
-    {% for propriedade in current_user.propriedades %}
-        {% set total_lotes.valor = total_lotes.valor + (propriedade.lotes|length) %}
-    {% endfor %}
-
-
-    <div class="row g-3 mb-4">
-
-
-        <!-- =================================================
-             PROPRIEDADES
-        ================================================== -->
-
-        <div class="col-12 col-md-4">
-
-            <div class="card border-0 shadow-sm h-100">
-
-                <div class="card-body p-4">
-
-                    <div class="text-muted small mb-1">
-                        🏡 Propriedades
-                    </div>
-
-                    <div class="fw-bold fs-2">
-                        {{ total_propriedades }}
-                    </div>
-
-                    <div class="text-muted small">
-                        cadastradas
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- =================================================
-             LOTES
-        ================================================== -->
-
-        <div class="col-12 col-md-4">
-
-            <div class="card border-0 shadow-sm h-100">
-
-                <div class="card-body p-4">
-
-                    <div class="text-muted small mb-1">
-                        📦 Lotes
-                    </div>
-
-                    <div class="fw-bold fs-2">
-                        {{ total_lotes.valor }}
-                    </div>
-
-                    <div class="text-muted small">
-                        cadastrados
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- =================================================
-             PERFIL
-        ================================================== -->
-
-        <div class="col-12 col-md-4">
-
-            <div class="card border-0 shadow-sm h-100">
-
-                <div class="card-body p-4">
-
-                    <div class="text-muted small mb-1">
-                        👨‍🌾 Perfil
-                    </div>
-
-                    <div class="fw-bold fs-5">
-                        {{ current_user.nome }}
-                    </div>
-
-                    <div class="text-muted small">
-                        {{ current_user.tipo|capitalize }}
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <!-- =====================================================
-         AÇÕES PRINCIPAIS
-    ====================================================== -->
-
-    <h4 class="fw-bold mb-3">
-        Acesso rápido
-    </h4>
-
-
-    <div class="row g-4">
-
-
-        <!-- =================================================
-             MEUS LOTES
-        ================================================== -->
-
-        <div class="col-12 col-md-6 col-lg-4">
-
-            <div class="card shadow-sm border-0 h-100">
-
-                <div class="card-body p-4">
-
-                    <div
-                        class="mb-3"
-                        style="font-size: 2rem;"
-                    >
-                        📦
-                    </div>
-
-                    <h4 class="fw-bold">
-                        Meus Lotes
-                    </h4>
-
-                    <p class="text-muted">
-
-                        Cadastre, acompanhe e gerencie
-                        seus lotes de cacau.
-
-                    </p>
-
-                    <a
-                        href="{{ url_for('lotes.meus_lotes') }}"
-                        class="btn btn-success"
-                    >
-                        Ver meus lotes
+            {% for titulo, links in menus %}
+                <div class="prod-menu-titulo">{{ titulo }}</div>
+                <nav class="prod-menu" aria-label="{{ titulo }}">
+                    {% for endpoint, icone, nome in links %}
+                    <a href="{{ url_for(endpoint) }}"
+                       class="prod-link{% if endpoint == 'auth.dashboard' %} ativo{% endif %}"
+                       {% if endpoint == 'auth.dashboard' %}aria-current="page"{% endif %}>
+                        <i class="bi bi-{{ icone }}" aria-hidden="true"></i>
+                        {{ nome }}
                     </a>
-
-                </div>
+                    {% endfor %}
+                </nav>
+            {% endfor %}
 
             </div>
 
-        </div>
+        </aside>
+        <div class="prod-conteudo">
 
+            <div class="prod-hero">
+                <div>
+                    <h1>Olá, {{ current_user.nome }}!</h1>
+                    <p>Acompanhe sua produção e suas oportunidades comerciais.</p>
+                </div>
 
-        <!-- =================================================
-             MINHAS PROPRIEDADES
-        ================================================== -->
+                <a href="{{ url_for('lotes.novo_lote') }}" class="prod-btn-novo">
+                    <i class="bi bi-plus-circle me-2"></i>Novo lote
+                </a>
+            </div>
 
-        <div class="col-12 col-md-6 col-lg-4">
+            {% if erro_indicadores %}
 
-            <div class="card shadow-sm border-0 h-100">
+                <div class="prod-alerta" role="status">
+                    <h2 class="prod-secao-titulo">Resumo indisponível</h2>
+                    Você ainda pode acessar seus lotes e suas operações pelo menu.
+                </div>
 
-                <div class="card-body p-4">
+            {% else %}
 
-                    <div
-                        class="mb-3"
-                        style="font-size: 2rem;"
-                    >
-                        🏡
+                {% set p = indicadores_producao %}
+                {% set e = indicadores_estoque %}
+                {% set c = indicadores_comerciais %}
+
+                <div class="prod-indicadores">
+
+                    {% set cards = [
+                        ("propriedades", "house", "Propriedades", p.total_propriedades, "", p.propriedades_com_lotes ~ " com lotes"),
+                        ("lotes", "box-seam", "Lotes cadastrados", p.total_lotes, "", ""),
+                        ("estoque", "boxes", "Estoque cadastrado", e.estoque_total_kg, "kg", ""),
+                        ("disponivel", "check-circle", "Disponível para oferta", e.estoque_disponivel_kg, "kg", numero_br(e.percentual_disponivel, 2) ~ "% do total"),
+                        ("reservado", "lock", "Estoque reservado", e.estoque_reservado_kg, "kg", numero_br(e.percentual_reservado, 2) ~ "% do total")
+                    ] %}
+
+                    {% for tipo, icone, titulo, valor, unidade, descricao in cards %}
+                    <div class="prod-card prod-card-{{ tipo }}">
+                        <div class="prod-card-titulo">
+                            <i class="bi bi-{{ icone }} me-1"></i>
+                            {{ titulo }}
+                        </div>
+
+                        <div class="prod-card-valor">
+                            {% if unidade %}
+                                {{ numero_br(valor) }} {{ unidade }}
+                            {% else %}
+                                {{ valor }}
+                            {% endif %}
+                        </div>
+
+                        {% if descricao %}
+                            <div class="prod-card-descricao">{{ descricao }}</div>
+                        {% endif %}
                     </div>
-
-                    <h4 class="fw-bold">
-                        Minhas Propriedades
-                    </h4>
-
-                    <p class="text-muted">
-
-                        Cadastre e gerencie as propriedades
-                        onde você produz seu cacau.
-
-                    </p>
-
-                    <a
-                        href="{{ url_for('auth.minha_propriedade') }}"
-                        class="btn btn-success"
-                    >
-                        Ver propriedades
-                    </a>
+                    {% endfor %}
 
                 </div>
 
-            </div>
+                <div class="prod-paineis">
 
-        </div>
+                    <section class="prod-card">
+                        <h2 class="prod-secao-titulo">Distribuição do estoque</h2>
+                        <p class="prod-secao-subtitulo">Reservas do Marketplace e da Bolsa do Cacau</p>
 
+                        {% if e.estoque_total_kg > 0 %}
+                        <div class="prod-estoque-grafico">
+                            <div class="prod-rosca"
+                                 role="img"
+                                 aria-label="Disponível {{ numero_br(e.percentual_disponivel, 2) }}% e reservado {{ numero_br(e.percentual_reservado, 2) }}%"
+                                 style="--percentual-disponivel: {{ '%.4f'|format(e.percentual_disponivel) }}%;">
+                                <div class="prod-rosca-centro" aria-hidden="true">
+                                    <small>Total cadastrado</small>
+                                    <strong>{{ numero_br(e.estoque_total_kg) }}</strong>
+                                    <small>kg</small>
+                                </div>
+                            </div>
 
-        <!-- =================================================
-             NOVO LOTE
-        ================================================== -->
+                            <div class="prod-legenda">
+                                <div class="prod-legenda-item">
+                                    <span class="prod-legenda-cor prod-cor-disponivel"></span>
+                                    <div>Disponível<br><strong>{{ numero_br(e.estoque_disponivel_kg) }} kg · {{ numero_br(e.percentual_disponivel, 2) }}%</strong></div>
+                                </div>
+                                <div class="prod-legenda-item">
+                                    <span class="prod-legenda-cor prod-cor-reservado"></span>
+                                    <div>Reservado<br><strong>{{ numero_br(e.estoque_reservado_kg) }} kg · {{ numero_br(e.percentual_reservado, 2) }}%</strong></div>
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                            <div class="prod-vazio">Nenhum estoque cadastrado.</div>
+                        {% endif %}
+                    </section>
 
-        <div class="col-12 col-md-6 col-lg-4">
+                    <section class="prod-card">
+                        <h2 class="prod-secao-titulo">Atividade comercial</h2>
+                        <p class="prod-secao-subtitulo">Marketplace e Bolsa Digital do Cacau</p>
 
-            <div class="card shadow-sm border-0 h-100">
+                        <div class="prod-comercial">
+                            {% set atividades = [
+                                ("Ofertas ativas", c.ofertas_ativas),
+                                ("Ofertas pausadas", c.ofertas_pausadas),
+                                ("Interesses recebidos", c.total_interesses),
+                                ("Ordens de venda ativas", c.ordens_venda_abertas + c.ordens_venda_parciais),
+                                ("Volume ativo na Bolsa", numero_br(c.volume_ativo_bolsa_kg) ~ " kg")
+                            ] %}
 
-                <div class="card-body p-4">
+                            {% for titulo, valor in atividades %}
+                                <div class="prod-comercial-linha">
+                                    <span>{{ titulo }}</span>
+                                    <strong>{{ valor }}</strong>
+                                </div>
+                            {% endfor %}
+                        </div>
 
-                    <div
-                        class="mb-3"
-                        style="font-size: 2rem;"
-                    >
-                        ➕
-                    </div>
+                        {% if c.interesses_pendentes > 0 %}
+                            <div class="prod-pendencias">
+                                <strong>{{ c.interesses_pendentes }} interesse(s) aguardando resposta</strong>
+                                <a class="d-block mt-2 text-dark" href="{{ url_for('auth.interesses_recebidos') }}">
+                                    Ver interesses
+                                </a>
+                            </div>
+                        {% else %}
+                            <p class="text-muted small mt-3 mb-0">Nenhum interesse aguardando resposta.</p>
+                        {% endif %}
 
-                    <h4 class="fw-bold">
-                        Novo Lote
-                    </h4>
-
-                    <p class="text-muted">
-
-                        Registre uma nova produção
-                        e vincule-a à propriedade correta.
-
-                    </p>
-
-                    <a
-                        href="{{ url_for('lotes.novo_lote') }}"
-                        class="btn btn-success"
-                    >
-                        Cadastrar lote
-                    </a>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- =================================================
-             CONSULTAR LOTE
-        ================================================== -->
-
-        <div class="col-12 col-md-6 col-lg-4">
-
-            <div class="card shadow-sm border-0 h-100">
-
-                <div class="card-body p-4">
-
-                    <div
-                        class="mb-3"
-                        style="font-size: 2rem;"
-                    >
-                        🔎
-                    </div>
-
-                    <h4 class="fw-bold">
-                        Consultar Lote
-                    </h4>
-
-                    <p class="text-muted">
-
-                        Consulte publicamente um lote
-                        usando seu código de identificação.
-
-                    </p>
-
-                    <a
-                        href="{{ url_for('main.consultar_lote') }}"
-                        class="btn btn-outline-success"
-                    >
-                        Consultar
-                    </a>
+                    </section>
 
                 </div>
 
-            </div>
+            {% endif %}
 
-        </div>
+            <h2 class="prod-secao-titulo mb-3">Acesso rápido</h2>
 
+            <div class="prod-atalhos">
 
+                {% set atalhos = [
+                    ("lotes.meus_lotes", "box-seam", "Meus lotes", "Acompanhe e gerencie seus lotes de cacau."),
+                    ("auth.minha_propriedade", "house", "Minhas propriedades", "Gerencie suas áreas de produção."),
+                    ("main.consultar_lote", "qr-code-scan", "Rastreabilidade", "Consulte um lote pelo código de identificação.")
+                ] %}
 
-<!-- =================================================
-     MEUS INTERESSES
-================================================== -->
+                {% for endpoint, icone, titulo, descricao in atalhos %}
 
-<div class="col-12 col-md-6 col-lg-4">
+                <a href="{{ url_for(endpoint) }}" class="prod-atalho">
+                    <i class="bi bi-{{ icone }}" aria-hidden="true"></i>
+                    <h3>{{ titulo }}</h3>
+                    <p>{{ descricao }}</p>
+                </a>
 
-    <div class="card shadow-sm border-0 h-100">
-
-        <div class="card-body p-4">
-
-            <div
-                class="mb-3"
-                style="font-size: 2rem;"
-            >
-                🤝
-            </div>
-
-            <h4 class="fw-bold">
-                     Interesses Recebidos
-            </h4>
-
-            <p class="text-muted">
-                Acompanhe os interesses de compra recebidos
-                para seus lotes de cacau e converse diretamente
-                com os compradores.
-            </p>
-
-            <a
-                href="{{ url_for('auth.interesses_recebidos') }}"
-                class="btn btn-success"
-            >
-                Ver interesses recebidos
-            </a>
-
-        </div>
-
-    </div>
-
-</div>
-
-
-        <!-- =================================================
-             INTELIGÊNCIA
-        ================================================== -->
-
-        <div class="col-12 col-md-6 col-lg-4">
-
-            <div class="card shadow-sm border-0 h-100">
-
-                <div class="card-body p-4">
-
-                    <div
-                        class="mb-3"
-                        style="font-size: 2rem;"
-                    >
-                        📊
-                    </div>
-
-                    <h4 class="fw-bold">
-                        Inteligência
-                    </h4>
-
-                    <p class="text-muted">
-
-                        Análises de produção, qualidade,
-                        mercado e desempenho.
-
-                    </p>
-
-                    <span class="badge bg-light text-dark border">
-                        Em breve
-                    </span>
-
-                </div>
+                {% endfor %}
 
             </div>
 
         </div>
-
-
-        <!-- =================================================
-             MARKETPLACE
-        ================================================== -->
-
-        <div class="col-12 col-md-6 col-lg-4">
-
-            <div class="card shadow-sm border-0 h-100">
-
-                <div class="card-body p-4">
-
-                    <div
-                        class="mb-3"
-                        style="font-size: 2rem;"
-                    >
-                        🛒
-                    </div>
-
-                    <h4 class="fw-bold">
-                        Marketplace
-                    </h4>
-
-                    <p class="text-muted">
-
-                        Conecte sua produção a compradores
-                        e novas oportunidades de mercado.
-
-                    </p>
-
-                    <span class="badge bg-light text-dark border">
-                        Em breve
-                    </span>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-    </div>
-
-
-    <!-- =====================================================
-         MENSAGEM INSTITUCIONAL
-    ====================================================== -->
-
-    <div class="card border-0 shadow-sm mt-4">
-
-        <div class="card-body p-4 p-md-5 text-center">
-
-            <div
-                class="mb-2"
-                style="font-size: 2rem;"
-            >
-                🌱
-            </div>
-
-            <h5 class="fw-bold">
-                Sua origem tem valor.
-            </h5>
-
-            <p class="text-muted mb-0">
-
-                A OriginTech Amazônia transforma os dados
-                da sua produção em identidade, rastreabilidade
-                e, futuramente, novas oportunidades de mercado.
-
-            </p>
-
-        </div>
-
-    </div>
-
-
-    <!-- =====================================================
-         RODAPÉ
-    ====================================================== -->
-
-    <div class="text-center mt-5">
-
-        <small class="text-muted">
-
-            🌱 OriginTech Amazônia
-
-            <br>
-
-            Tecnologia para origem, rastreabilidade
-            e valorização do cacau amazônico.
-
-        </small>
 
     </div>
 
